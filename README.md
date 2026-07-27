@@ -98,6 +98,10 @@ gave the times and said they would prefer appointments, and never named the days
 around the appointment states only what they actually said. Do not add opening days unless ETC
 supplies them.
 
+The industrial-training count is a moving number, not a fixed fact. It was 21 in ETC's Softr
+copy and 25 on 2026-07-27. It appears in two places, the hero stat bar and the About
+paragraph, in both languages. Change all four together or the page contradicts itself.
+
 ## Booking
 
 ETC asked for a form rather than only a WhatsApp link. `tools/create-booking-form.gs` builds
