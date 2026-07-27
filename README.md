@@ -133,6 +133,20 @@ The form ID does not change when ownership moves, so the button keeps working th
 handover. Confirmed publicly answerable: the live URL returns the full form when fetched with
 no Google session at all.
 
+Ownership as of 2026-07-27: `ecopronetwork@gmail.com` is an **Editor** and **Pending owner**.
+The transfer invitation was sent and has not been accepted yet. Until ETC accepts, the form is
+still owned by `taufiq0177@gmail.com` and bookings land in that Drive, which is the dependency
+this project is trying to remove. Chase the acceptance.
+
+Two things learned doing it, worth not rediscovering:
+
+1. Do not use Apps Script for the transfer. `DriveApp` demands the full `auth/drive` scope,
+   which is read and write access to the whole of your Drive, to move one file. The Drive
+   sharing dialog needs no grant at all.
+2. Add the collaborator with **Notify people unchecked**, then transfer ownership as a second
+   step. Adding and transferring in one go sends two emails; this way ETC only gets the one
+   that actually needs their action.
+
 If you edit the form by hand in the Forms UI, also edit `tools/create-booking-form.gs` to
 match. Otherwise re-running the script produces a form that differs from the live one, which
 is worse than having no script at all.
