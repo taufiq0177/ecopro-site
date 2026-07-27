@@ -72,8 +72,8 @@ attaches their own domain.
 1. Delete the `<div class="draftbar">...</div>` element near the top of `<body>`.
 2. Delete the `<meta name="robots" content="noindex, nofollow">` tag in `<head>`. Leaving it
    in means Google never lists the site at all.
-3. Fill in the four items currently tagged `SAHKAN` / `PERLU` in the contact section:
-   WhatsApp number, email, confirmed address, visiting hours.
+3. Fill in the one item still tagged in the contact section: which days the visiting hours
+   apply to. The WhatsApp number, email and address are confirmed and already in.
 4. Repoint `og:image` and `og:url` from the GitHub Pages address to
    `https://kebunabi.com/assets/og-card.jpg` and `https://kebunabi.com/`. They must be
    absolute URLs or the WhatsApp link preview breaks.
@@ -83,13 +83,34 @@ attaches their own domain.
 ## When ETC sends the missing details
 
 Decided: the details come back to this repo and get committed here, rather than being handed
-over as a file for someone to paste in. The four unconfirmed items are already tagged
-`class="tbc"` in `index.html`, so filling them in is a four line edit plus a push. Keeping it
-in one place means the Malay and the English cannot drift apart, and the pre-launch checklist
-below stays the single source of truth for what is still outstanding.
+over as a file for someone to paste in. Anything still unconfirmed is tagged `class="tbc"` in
+`index.html`, so filling it in is a one line edit plus a push. Keeping it in one place means
+the Malay and the English cannot drift apart, and the pre-launch checklist below stays the
+single source of truth for what is still outstanding.
 
 Nothing supplied by ETC gets paraphrased or "tidied". An address, a phone number and an
 opening time are facts. They go in exactly as given.
+
+## Booking
+
+ETC asked for a form rather than only a WhatsApp link. `tools/create-booking-form.gs` builds
+it: paste the file into `script.new`, press Run, and it creates the form with every question,
+the 2 to 20 participant limit enforced, and a bilingual confirmation message. The live URL is
+printed in the execution log.
+
+Run it from the Google account that should own the form. The form lands in the Drive of
+whoever runs it, so running it as ETC means ETC owns the enquiries from day one with no
+handover to remember. Running it from a helper's account and transferring ownership afterwards
+also works, but the transfer has to be accepted by the recipient, and if it never is, the
+helper keeps ETC's bookings indefinitely. That is the failure mode this project avoids, so
+prefer the first option.
+
+Once the form exists, point the booking button in `#tempah` at its live URL and keep the
+WhatsApp link next to it as the second option. Most enquiries in Perlis still arrive over
+WhatsApp, so removing that button would cost bookings.
+
+Do not embed the form in an iframe. A Google Forms embed is heavier than the entire rest of
+the page and would break the first paint budget above.
 
 ## Domain
 
