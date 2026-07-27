@@ -120,9 +120,22 @@ can be accepted. Either route is therefore safe. If a helper runs it, transfer t
 rather than leaving it for later, because an unaccepted transfer fails silently and nobody
 notices until the bookings have been arriving in the wrong Drive for months.
 
-Once the form exists, point the booking button in `#tempah` at its live URL and keep the
-WhatsApp link next to it as the second option. Most enquiries in Perlis still arrive over
-WhatsApp, so removing that button would cost bookings.
+The form was created on 2026-07-27 and is live. `#tempah` now carries two buttons: the form as
+the primary action, and the WhatsApp link beside it as the second option. Most enquiries in
+Perlis still arrive over WhatsApp, so removing that button would cost bookings.
+
+```
+live   https://docs.google.com/forms/d/e/1FAIpQLSe4GlG7RgqtT9MqrEN6gm9RuCaVHHcS4JkqZ03fdifqq_uiPQ/viewform
+edit   https://docs.google.com/forms/d/1taYk9pidHcj0w52h_uGIx2h2r0KjHNhFpkvWW2bIrGQ/edit
+```
+
+The form ID does not change when ownership moves, so the button keeps working through the
+handover. Confirmed publicly answerable: the live URL returns the full form when fetched with
+no Google session at all.
+
+If you edit the form by hand in the Forms UI, also edit `tools/create-booking-form.gs` to
+match. Otherwise re-running the script produces a form that differs from the live one, which
+is worse than having no script at all.
 
 Do not embed the form in an iframe. A Google Forms embed is heavier than the entire rest of
 the page and would break the first paint budget above.
