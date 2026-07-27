@@ -72,8 +72,8 @@ attaches their own domain.
 1. Delete the `<div class="draftbar">...</div>` element near the top of `<body>`.
 2. Delete the `<meta name="robots" content="noindex, nofollow">` tag in `<head>`. Leaving it
    in means Google never lists the site at all.
-3. Fill in the one item still tagged in the contact section: which days the visiting hours
-   apply to. The WhatsApp number, email and address are confirmed and already in.
+3. Get ETC's sign-off on the English copy and the course details. Every fact came from their
+   own words, but the English wording was drafted here and has not been read back to them.
 4. Repoint `og:image` and `og:url` from the GitHub Pages address to
    `https://kebunabi.com/assets/og-card.jpg` and `https://kebunabi.com/`. They must be
    absolute URLs or the WhatsApp link preview breaks.
@@ -91,6 +91,13 @@ single source of truth for what is still outstanding.
 Nothing supplied by ETC gets paraphrased or "tidied". An address, a phone number and an
 opening time are facts. They go in exactly as given.
 
+The contact block was fully confirmed on 2026-07-27 and carries no `tbc` tags. One wording
+decision is worth recording, because it looks like an omission and is not: the visiting hours
+list the two windows and ask for an appointment, but never say which days of the week. ETC
+gave the times and said they would prefer appointments, and never named the days. Framing it
+around the appointment states only what they actually said. Do not add opening days unless ETC
+supplies them.
+
 ## Booking
 
 ETC asked for a form rather than only a WhatsApp link. `tools/create-booking-form.gs` builds
@@ -102,8 +109,12 @@ Run it from the Google account that should own the form. The form lands in the D
 whoever runs it, so running it as ETC means ETC owns the enquiries from day one with no
 handover to remember. Running it from a helper's account and transferring ownership afterwards
 also works, but the transfer has to be accepted by the recipient, and if it never is, the
-helper keeps ETC's bookings indefinitely. That is the failure mode this project avoids, so
-prefer the first option.
+helper keeps ETC's bookings indefinitely.
+
+ETC confirmed on 2026-07-27 that they can log in to `ecopronetwork@gmail.com`, so a transfer
+can be accepted. Either route is therefore safe. If a helper runs it, transfer the same day
+rather than leaving it for later, because an unaccepted transfer fails silently and nobody
+notices until the bookings have been arriving in the wrong Drive for months.
 
 Once the form exists, point the booking button in `#tempah` at its live URL and keep the
 WhatsApp link next to it as the second option. Most enquiries in Perlis still arrive over
