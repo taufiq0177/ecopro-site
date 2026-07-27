@@ -74,9 +74,11 @@ attaches their own domain.
    in means Google never lists the site at all.
 3. Fill in the four items currently tagged `SAHKAN` / `PERLU` in the contact section:
    WhatsApp number, email, confirmed address, visiting hours.
-4. Repoint `og:image` and `og:url` from the GitHub Pages address to the real domain
-   (e.g. `https://kebunabi.com/assets/og-card.jpg`). They must be absolute URLs or the
-   WhatsApp link preview breaks.
+4. Repoint `og:image` and `og:url` from the GitHub Pages address to
+   `https://kebunabi.com/assets/og-card.jpg` and `https://kebunabi.com/`. They must be
+   absolute URLs or the WhatsApp link preview breaks.
+5. Confirm auto-renew is on at Namecheap. An expired domain takes the whole site down and
+   frees the name for anyone else to register.
 
 ## When ETC sends the missing details
 
@@ -89,26 +91,50 @@ below stays the single source of truth for what is still outstanding.
 Nothing supplied by ETC gets paraphrased or "tidied". An address, a phone number and an
 opening time are facts. They go in exactly as given.
 
+## Domain
+
+`kebunabi.com`, registered by ETC at **Namecheap** on 2026-07-27, expiring 2027-07-27.
+ETC holds the account. Taufiq has no access and should not be given any.
+
+An earlier version of this file recommended buying through Cloudflare Registrar. That advice
+is obsolete: the domain is already bought and it stays where it is. Do not transfer it. A
+newly registered domain is locked by ICANN for 60 days anyway (so until roughly 2026-09-25),
+and there is no benefit that justifies moving a domain a non-technical owner has just learned
+to log in to.
+
+State as of 2026-07-27, verified: Namecheap default nameservers, `http://` redirects to a
+Namecheap parking page, and port 443 does not respond so `https://` times out. This is normal
+for a fresh domain and it is also why the address should not be shared publicly until it is
+connected.
+
+Namecheap's free email forwarding is already live on the domain, so `info@kebunabi.com` can
+be pointed at an existing inbox without buying a mailbox. That covers the missing email
+address in the contact section. Note the limit: forwarding lets ETC *receive* at that
+address. Replying *from* it is a separate and fiddlier setup, and is not needed for launch
+because most enquiries will arrive over WhatsApp.
+
 ## Hosting
 
 Static files, so any static host works.
 
 Decided for launch: rebuild the site on **Cloudflare Pages under an account owned by ETC**,
-then delete the GitHub Pages copy. Not a transfer of this GitHub repository.
+then retire the GitHub Pages copy. Not a transfer of this GitHub repository.
 
-The reasoning: ETC needs the domain, the DNS, the certificate and the hosting to sit behind
-one login they control. Cloudflare covers all four for free apart from the domain itself,
-which is roughly RM45 a year at cost through Cloudflare Registrar. Handing over a GitHub
-repository instead would mean a farm training centre maintaining a developer account they
-will never open again, and the volunteer who built it staying on as the permanent unpaid
-webmaster. That is the failure mode this project is specifically trying to avoid.
+The reasoning: ETC needs the DNS, the certificate and the hosting to sit behind one login they
+control, alongside the domain login they already have. Cloudflare covers all three for free.
+Handing over a GitHub repository instead would mean a farm training centre maintaining a
+developer account they will never open again, and the volunteer who built it staying on as the
+permanent unpaid webmaster. That is the failure mode this project is specifically trying to
+avoid.
+
+Connecting the domain means changing the nameservers at Namecheap to the two Cloudflare gives
+you. **Changing nameservers is not transferring the domain.** The domain stays registered at
+Namecheap and keeps renewing there; only the DNS answers move. Worth saying plainly to ETC,
+because the two get confused and the 60 day lock makes a real transfer impossible right now
+anyway.
 
 Deploying is a drag and drop of this folder into Cloudflare Pages. No git, no build step, no
 command line. Whoever holds the ETC account can do it.
-
-One caveat on the domain. Cloudflare Registrar does not sell `.my` domains, so if ETC prefers
-`kebunabi.my` over `kebunabi.com` the domain has to be bought from a MYNIC accredited
-registrar and pointed at Cloudflare's nameservers. The hosting side is unchanged either way.
 
 Once the Cloudflare copy is live and the domain resolves, do **not** delete this repository
 straight away. The preview link has already been sent to ETC, so it may end up pasted into a
