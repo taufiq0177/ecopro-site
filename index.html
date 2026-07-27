@@ -206,6 +206,55 @@ html.js .cycle.drawn .chev{transition:opacity .5s ease 1.5s;opacity:.75}
   html.js .cycle.drawn .ring,html.js .cycle.drawn .chev{transition:none}
 }
 
+/* ---------- courses ---------- */
+.courses{background:var(--charcoal)}
+.cr{display:grid;gap:1.5rem;grid-template-columns:1fr;margin-top:2.2rem}
+@media(min-width:820px){.cr{grid-template-columns:1fr 1fr}}
+.course{border:1px solid rgba(228,226,211,.2);padding:clamp(1.3rem,3vw,1.9rem);display:flex;flex-direction:column}
+.course h3{margin:0 0 .55rem;font-size:clamp(1.4rem,2.4vw,1.75rem);line-height:1.14}
+.course .sum{margin:0 0 1rem;font-size:.96rem;line-height:1.55;color:#D3D1C2}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1rem}
+.chips span{
+  font-family:var(--mono);font-size:.63rem;letter-spacing:.09em;text-transform:uppercase;
+  border:1px solid rgba(180,206,58,.42);color:var(--leaf-lift);padding:.3rem .6rem;
+}
+.course details{margin-top:auto;border-top:1px solid rgba(228,226,211,.16);padding-top:.75rem}
+.course summary{
+  cursor:pointer;list-style:none;
+  font-family:var(--mono);font-size:.66rem;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--leaf-lift);display:flex;align-items:center;justify-content:space-between;gap:.5rem;
+}
+.course summary::-webkit-details-marker{display:none}
+.course summary::after{content:"+";font-family:var(--mono);font-size:.95rem;line-height:1;color:var(--leaf)}
+.course details[open] summary::after{content:"-"}
+.course summary:hover{color:var(--leaf)}
+.outline{list-style:none;margin:.95rem 0 0;padding:0;counter-reset:o}
+.outline li{
+  counter-increment:o;position:relative;padding:0 0 .7rem 2.1rem;
+  font-size:.86rem;line-height:1.55;color:var(--husk-dim);
+}
+.outline li:last-child{padding-bottom:0}
+.outline li::before{
+  content:counter(o,decimal-leading-zero);position:absolute;left:0;top:.1rem;
+  font-family:var(--mono);font-size:.66rem;color:var(--leaf);letter-spacing:.06em;
+}
+.topics{margin-top:2.6rem;border-top:1px solid rgba(228,226,211,.18);padding-top:1.5rem}
+.topics h3{font-size:1.15rem;margin:0 0 .3rem}
+.topics .note{font-size:.9rem;color:var(--husk-dim);margin:0 0 1.1rem;max-width:56ch}
+.tp{display:flex;flex-wrap:wrap;gap:.5rem;margin:0;padding:0;list-style:none}
+.tp li{
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;
+  border:1px solid rgba(228,226,211,.26);padding:.55rem .9rem;color:var(--husk);
+}
+.booking{margin-top:2.6rem;border:1px solid var(--leaf);padding:clamp(1.3rem,3vw,2rem);display:grid;gap:1.6rem;grid-template-columns:1fr}
+@media(min-width:820px){.booking{grid-template-columns:1.1fr .9fr;align-items:center}}
+.booking h3{margin:0 0 .55rem;font-size:clamp(1.3rem,2.2vw,1.6rem)}
+.booking .how{margin:0;font-size:.95rem;line-height:1.6;color:#D3D1C2}
+.bk{margin:0;display:grid;gap:.55rem 1.2rem;grid-template-columns:auto 1fr;font-family:var(--mono);font-size:.78rem}
+.bk dt{color:var(--leaf-lift);font-size:.63rem;letter-spacing:.1em;text-transform:uppercase;align-self:center}
+.bk dd{margin:0;color:var(--husk);line-height:1.45}
+.booking .actions{margin-top:1.2rem}
+
 /* ---------- workshops ---------- */
 .wk{list-style:none;margin:0;padding:0;border-top:1px solid rgba(228,226,211,.18)}
 .wk li{
@@ -308,7 +357,7 @@ html.js .reveal.in{opacity:1;transform:none}
     <p class="lede" data-en="A sustainable farming and livestock training centre, on a farm that actually runs.">Pusat latihan pertanian dan penternakan lestari, di atas kebun yang benar-benar berjalan.</p>
     <div class="actions">
       <a class="btn btn-solid" href="#hubungi" data-en="Get in touch">Hubungi kami</a>
-      <a class="btn btn-ghost" href="#kitaran" data-en="What we teach">Apa yang kami ajar</a>
+      <a class="btn btn-ghost" href="#kursus" data-en="What we teach">Apa yang kami ajar</a>
     </div>
     <p class="facts">
       <span data-en="Operating since <b>2020</b>">Beroperasi sejak <b>2020</b></span>
@@ -399,6 +448,86 @@ html.js .reveal.in{opacity:1;transform:none}
         </li>
       </ol>
       <p class="loopback" data-en="&#8629; back to 01">&#8629; kembali ke 01</p>
+    </div>
+  </div>
+</section>
+
+<section class="courses" id="kursus">
+  <div class="wrap reveal">
+    <p class="eyebrow" data-en="Courses at the farm">Kursus di kebun</p>
+    <h2 data-en="Learn it by doing it.">Belajar sambil membuat.</h2>
+    <p class="intro" data-en="Every course runs on the farm itself, with your hands in the work. Small groups, so there is room to ask.">Setiap kursus dijalankan di kebun sendiri, dengan tangan sendiri. Kumpulan kecil, jadi ada ruang untuk bertanya.</p>
+
+    <div class="cr">
+      <article class="course">
+        <h3 data-en="Black Soldier Fly (BSF) Farming">Penternakan Lalat Tentera Hitam (BSF)</h3>
+        <div class="chips">
+          <span data-en="4 hr 15 min">4 jam 15 minit</span>
+          <span data-en="Hands-on">Amali</span>
+        </div>
+        <p class="sum" data-en="Turn kitchen and farm waste into two things worth money: high-protein larvae for animal feed, and frass compost for the soil. You build your own BSF bin during the session.">Tukarkan sisa dapur dan sisa kebun kepada dua benda yang bernilai: larva berprotein tinggi untuk makanan ternakan, dan baja frass untuk tanah. Anda membina bekas BSF sendiri semasa kursus.</p>
+        <details>
+          <summary data-en="What is covered">Apa yang diajar</summary>
+          <ol class="outline">
+            <li data-en="Introduction to Black Soldier Fly: the species, its natural habitat, and its lifecycle from egg to larva to pupa to adult.">Pengenalan Lalat Tentera Hitam: spesies, habitat semula jadi, dan kitaran hidup dari telur ke larva ke pupa ke dewasa.</li>
+            <li data-en="Why BSF matters: managing organic waste, producing nutrient-rich frass compost and high-protein larvae for animal feed, and cutting waste and greenhouse gas.">Kenapa BSF penting: mengurus sisa organik, menghasilkan baja frass yang kaya nutrien dan larva berprotein tinggi untuk makanan ternakan, serta mengurangkan sisa dan gas rumah hijau.</li>
+            <li data-en="Setting up a system: sourcing eggs or larvae, a live demonstration, then you set up your own BSF bin.">Menyediakan sistem: mendapatkan telur atau larva, tunjuk cara secara langsung, kemudian anda menyediakan bekas BSF sendiri.</li>
+            <li data-en="Feeding and care: which organic waste suits the larvae, feeding technique, monitoring growth, pests and troubleshooting.">Pemberian makanan dan penjagaan: sisa organik yang sesuai, teknik pemberian makanan, memantau pertumbuhan, perosak dan penyelesaian masalah.</li>
+            <li data-en="Hands-on: building and managing your own BSF farm.">Amali: membina dan mengurus ternakan BSF anda sendiri.</li>
+            <li data-en="Harvesting: spotting mature larvae, and separating larvae from the frass.">Menuai: mengenal pasti larva matang, dan mengasingkan larva daripada frass.</li>
+            <li data-en="Questions, discussion and a light snack.">Soal jawab, perbincangan dan jamuan ringan.</li>
+          </ol>
+        </details>
+      </article>
+
+      <article class="course">
+        <h3 data-en="Vermicomposting">Vermikompos</h3>
+        <div class="chips">
+          <span data-en="Half day, 3.5 hr">Separuh hari, 3.5 jam</span>
+          <span data-en="Hands-on">Amali</span>
+        </div>
+        <p class="sum" data-en="Let worms do the work. Turn everyday organic waste into a rich fertiliser, and leave knowing how to keep a worm bin alive rather than just how to start one.">Biar cacing yang bekerja. Tukarkan sisa organik harian kepada baja yang kaya, dan pulang tahu cara menjaga bekas cacing supaya terus hidup, bukan sekadar cara memulakannya.</p>
+        <details>
+          <summary data-en="What is covered">Apa yang diajar</summary>
+          <ol class="outline">
+            <li data-en="Introduction to vermicomposting, its benefits, and the part worms play in recycling organic waste.">Pengenalan vermikompos, faedahnya, dan peranan cacing dalam mengitar semula sisa organik.</li>
+            <li data-en="Setting up the system: choosing a container and bedding material, choosing the right worms, and starting it off.">Menyediakan sistem: memilih bekas dan bahan alas, memilih cacing yang sesuai, dan memulakannya.</li>
+            <li data-en="Hands-on practical: maintaining the bin, then harvesting and using the vermicompost.">Amali: menjaga bekas, kemudian menuai dan menggunakan vermikompos.</li>
+            <li data-en="Questions and discussion: a review of the key ideas, and practical tips for keeping it going.">Soal jawab dan perbincangan: ulangkaji idea utama, dan tip praktikal untuk mengekalkannya.</li>
+          </ol>
+        </details>
+      </article>
+    </div>
+
+    <div class="topics">
+      <h3 data-en="Also available">Turut ditawarkan</h3>
+      <p class="note" data-en="Ask us about any of these. Content is arranged to suit your group.">Tanya kami tentang mana-mana yang berikut. Kandungan disusun mengikut kesesuaian kumpulan anda.</p>
+      <ul class="tp">
+        <li data-en="Organic rice">Padi organik</li>
+        <li>Biochar</li>
+        <li data-en="Composting">Pengkomposan</li>
+        <li data-en="Farm tour">Lawatan kebun</li>
+      </ul>
+    </div>
+
+    <div class="booking" id="tempah">
+      <div>
+        <h3 data-en="Booking a slot">Menempah tempat</h3>
+        <p class="how" data-en="There is no fixed timetable. Tell us the course you want, how many people are coming and roughly when, and we will agree a date with you.">Tiada jadual tetap. Beritahu kami kursus yang anda mahu, berapa orang akan datang dan lebih kurang bila, dan kami akan tetapkan tarikh bersama anda.</p>
+      </div>
+      <div>
+        <dl class="bk">
+          <dt data-en="Fee">Yuran</dt>
+          <dd data-en="RM75 per person for a private class. Negotiable for larger groups.">RM75 seorang untuk kelas persendirian. Boleh dirunding untuk kumpulan lebih besar.</dd>
+          <dt data-en="Group">Kumpulan</dt>
+          <dd data-en="2 to 20 people">2 hingga 20 orang</dd>
+          <dt data-en="Included">Termasuk</dt>
+          <dd data-en="Course materials. Worms and BSF stock are sold separately.">Bahan kursus. Cacing dan benih BSF dijual berasingan.</dd>
+        </dl>
+        <div class="actions">
+          <a class="btn btn-solid" href="https://wa.me/60124455915?text=Salam%2C%20saya%20berminat%20untuk%20menempah%20kursus%20di%20Ecopro%20Training%20Centre.%0A%0AKursus%3A%20%0ABilangan%20peserta%3A%20%0ATarikh%20dicadangkan%3A%20" target="_blank" rel="noopener" data-en="Book on WhatsApp">Tempah melalui WhatsApp</a>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -506,16 +635,16 @@ html.js .reveal.in{opacity:1;transform:none}
     <div class="cbox">
       <dl class="dl">
         <dt data-en="Address">Alamat</dt>
-        <dd>Lot 8111, Lorong Ikat Setia,<br>Jalan Kurong Batang, KM 6,<br>Kampung Nesam, 01000 Kangar, Perlis<span class="tbc" data-en="confirm">sahkan</span></dd>
+        <dd>Lot 8111, Lorong Ikat Setia,<br>Jalan Kurong Batang, KM 6,<br>Kampung Nesam, 01000 Kangar, Perlis</dd>
 
         <dt>WhatsApp</dt>
-        <dd><span data-en="Number not supplied yet">Nombor belum diberi</span><span class="tbc" data-en="needed">perlu</span></dd>
+        <dd><a href="https://wa.me/60124455915" target="_blank" rel="noopener">+60 12-445 5915</a></dd>
 
         <dt data-en="Email">E-mel</dt>
-        <dd><span data-en="Email address not supplied yet">Alamat e-mel belum diberi</span><span class="tbc" data-en="needed">perlu</span></dd>
+        <dd><a href="mailto:ecopronetwork@gmail.com">ecopronetwork@gmail.com</a></dd>
 
         <dt data-en="Opening hours / visits">Waktu lawatan</dt>
-        <dd><span data-en="Not supplied yet">Belum diberi</span><span class="tbc" data-en="needed">perlu</span></dd>
+        <dd>9.00 pagi - 12.00 tengah hari<br>4.00 - 6.00 petang<span class="tbc" data-en="which days">hari mana</span></dd>
       </dl>
 
       <div>
