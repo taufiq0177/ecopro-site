@@ -133,12 +133,13 @@ The form ID does not change when ownership moves, so the button keeps working th
 handover. Confirmed publicly answerable: the live URL returns the full form when fetched with
 no Google session at all.
 
-Ownership as of 2026-07-27: `ecopronetwork@gmail.com` is an **Editor** and **Pending owner**.
-The transfer invitation was sent and has not been accepted yet. Until ETC accepts, the form is
-still owned by `taufiq0177@gmail.com` and bookings land in that Drive, which is the dependency
-this project is trying to remove. Chase the acceptance.
+**Ownership transfer is complete.** ETC accepted on 2026-07-27 at 21:27 SGT. Verified 2026-08-02:
+the Drive API reports `"owner":"ecopronetwork@gmail.com"` with role `owner`, and the form is now
+listed as shared *with* `taufiq0177@gmail.com` rather than owned by it. Ecopro owns its own
+bookings. The volunteer dependency this project existed to remove is gone. Nothing further is
+owed by either side on the form.
 
-Two things learned doing it, worth not rediscovering:
+Three things learned doing it, worth not rediscovering:
 
 1. Do not use Apps Script for the transfer. `DriveApp` demands the full `auth/drive` scope,
    which is read and write access to the whole of your Drive, to move one file. The Drive
@@ -146,6 +147,10 @@ Two things learned doing it, worth not rediscovering:
 2. Add the collaborator with **Notify people unchecked**, then transfer ownership as a second
    step. Adding and transferring in one go sends two emails; this way ETC only gets the one
    that actually needs their action.
+3. The Drive permissions API shows nothing useful **while a transfer is pending**: it listed
+   neither the new Editor nor the pending owner, which made a working transfer look broken. It
+   reports settled ownership correctly. During the pending window, read the sharing dialog
+   instead, and do not conclude from API silence that the transfer failed.
 
 If you edit the form by hand in the Forms UI, also edit `tools/create-booking-form.gs` to
 match. Otherwise re-running the script produces a form that differs from the live one, which
@@ -224,3 +229,15 @@ All copy, photography and the logo come from ETC's own Softr site at
 `https://ecopro-my.softr.app/`. Two stock photographs that shipped with the Softr template
 were discarded. The English text was drafted for this build and still needs ETC's sign-off.
 No facts were invented: every figure on the page traces back to ETC's own words.
+
+On 2026-07-28 ETC sent roughly two dozen further photographs over WhatsApp, nearly all captioned
+with the workshop, partner and year. They are **not on the site yet** and exist only in that
+chat, so they are not backed up anywhere this repository controls. Pull them down before the
+thread scrolls away or a phone gets replaced.
+
+Three of them show children clearly (`Eco School 3, Pottery class, 2025`, `Tote bag class,
+Projek Anak Didik 2025`, `Eco Heroes English class, 2026`) and are held back pending ETC's
+confirmation that the parents' permission covers a public, search-indexed website and not just a
+Facebook post. ETC raised a permission question of its own on the padiponic photo. Do not publish
+either set on assumption. Consent for one audience is not consent for another, and the subjects
+here are children in a charity programme.
