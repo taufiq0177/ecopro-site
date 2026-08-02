@@ -258,3 +258,26 @@ Only three edits were made to ETC's caption text, all of them removing words aim
 rather than at a reader: `(only if you allow)` was dropped from the padiponic caption, and the two
 photos captioned `And this already has permission` and `Else use this instead` are published with
 no caption. One photograph sent in the same batch was a Namecheap screenshot and is not included.
+
+### Clicking a photo
+
+Every tile is a plain `<a>` pointing at its own image file, wrapped around the `<img>`. With
+JavaScript off, clicking one opens the photo. With JavaScript on the click is intercepted and the
+same file is shown in a `<dialog>`, so **Escape, focus trapping and the backdrop are the browser's
+job rather than ours**. The file is already in cache from the tile, so opening a photo downloads
+nothing and the lightbox costs no extra bytes.
+
+Arrow keys and swipe move between photos and wrap at both ends. There is deliberately no
+"n of 41" counter: ETC asked for it gone, and the number would need changing every time a photo
+is added or removed. Modified clicks (Ctrl, Cmd, Shift, middle) are left alone so "open image in
+new tab" still works.
+The control labels live in `<span class="sr">` rather than in an `aria-label`, because the
+language toggle swaps `innerHTML` on `[data-en]` nodes and cannot translate an attribute.
+
+Two things here are load bearing and look like fussiness:
+
+1. `height:auto` in `.gal img`. Without it the `width` and `height` attributes on the tag beat
+   `aspect-ratio`, and every portrait photo renders at full height. This already happened once.
+2. The lightbox is its own `(function(){...})()`, separate from the block above it. That block
+   returns early on browsers with no `IntersectionObserver`, and the gallery should still open
+   there. Do not merge them.

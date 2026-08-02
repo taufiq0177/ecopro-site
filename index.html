@@ -348,6 +348,50 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;justify-content:space-
 .gal figcaption{margin-top:.55rem;font-family:var(--mono);font-size:.72rem;
                 line-height:1.5;color:var(--husk-dim);letter-spacing:.01em}
 @media(max-width:520px){.gal{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.8rem}}
+
+/* Label that only a screen reader reads. Lets the language toggle translate
+   the lightbox controls, which an aria-label attribute could not. */
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;
+    clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+
+/* ---------- lightbox ---------- */
+/* Each tile is a plain link to its own image file, so with JavaScript off a
+   click still opens the photo. With JavaScript on the click is intercepted and
+   the same file is shown in a <dialog>, which means Escape, focus trapping and
+   the backdrop are the browser's job rather than ours. The file is already in
+   cache from the tile, so opening one downloads nothing. */
+.gal .gz{display:block;cursor:zoom-in;border-radius:3px}
+.gal .gz:focus-visible{outline:2px solid var(--leaf-lift);outline-offset:3px}
+.gal .gz img{transition:opacity .25s ease}
+.gal .gz:hover img{opacity:.82}
+@media(prefers-reduced-motion:reduce){.gal .gz img{transition:none}}
+
+#lb{position:fixed;inset:0;width:100%;height:100%;max-width:100vw;max-height:100vh;
+    border:0;padding:0;background:transparent;color:var(--husk);overflow:hidden}
+#lb::backdrop{background:rgba(18,20,16,.95)}
+#lb figure{margin:0;height:100%;display:flex;flex-direction:column;align-items:center;
+           justify-content:center;gap:1.1rem;padding:clamp(1rem,4vw,3rem)}
+#lb .lb-img{max-width:min(1100px,92vw);max-height:76vh;width:auto;height:auto;
+            object-fit:contain;border-radius:3px}
+#lb figcaption{font-family:var(--mono);font-size:.78rem;line-height:1.55;
+               color:var(--husk-dim);text-align:center;max-width:62ch}
+#lb button{position:absolute;z-index:2;display:grid;place-items:center;
+           background:rgba(30,32,26,.75);color:var(--husk);
+           border:1px solid rgba(228,226,211,.22);border-radius:999px;cursor:pointer;
+           font-family:var(--display);line-height:1;transition:background .2s}
+#lb button:hover{background:var(--charcoal-2)}
+#lb button:focus-visible{outline:2px solid var(--leaf-lift);outline-offset:2px}
+#lb .lb-close{top:1rem;right:1rem;width:46px;height:46px;font-size:1.7rem}
+#lb .lb-prev,#lb .lb-next{top:50%;transform:translateY(-50%);width:50px;height:50px;font-size:2rem}
+#lb .lb-prev{left:1rem}
+#lb .lb-next{right:1rem}
+@media(max-width:520px){
+  /* 44px is the floor for a thumb. Smaller looks tidier and misses. */
+  #lb .lb-prev,#lb .lb-next{width:44px;height:44px;font-size:1.6rem}
+  #lb .lb-prev{left:.35rem}
+  #lb .lb-next{right:.35rem}
+  #lb .lb-img{max-height:68vh}
+}
 html.js .reveal{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease}
 html.js .reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){html.js .reveal{opacity:1;transform:none;transition:none}}
@@ -591,154 +635,236 @@ html.js .reveal.in{opacity:1;transform:none}
     <p class="lede" data-en="Photographs supplied by Ecopro Training Centre. Captions are theirs.">Gambar-gambar dari Ecopro Training Centre. Kapsyen adalah dari mereka.</p>
     <div class="gal">
       <figure>
-        <img src="assets/gallery/g01.jpg" alt="Eco Educator workshop 2024/2025" loading="lazy" decoding="async" width="900" height="900">
+        <a class="gz" href="assets/gallery/g01.jpg">
+          <img src="assets/gallery/g01.jpg" alt="Eco Educator workshop 2024/2025" loading="lazy" decoding="async" width="900" height="900">
+        </a>
         <figcaption>Eco Educator workshop 2024/2025</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g02.jpg" alt="Documentary shooting Nawaitu, RTM 2025" loading="lazy" decoding="async" width="900" height="675">
+        <a class="gz" href="assets/gallery/g02.jpg">
+          <img src="assets/gallery/g02.jpg" alt="Documentary shooting Nawaitu, RTM 2025" loading="lazy" decoding="async" width="900" height="675">
+        </a>
         <figcaption>Documentary shooting Nawaitu, RTM 2025</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g03.jpg" alt="APPGM SDG, Impact on grassroots presentation, Organized by Yayasan MYSDG Academy 2025" loading="lazy" decoding="async" width="677" height="900">
+        <a class="gz" href="assets/gallery/g03.jpg">
+          <img src="assets/gallery/g03.jpg" alt="APPGM SDG, Impact on grassroots presentation, Organized by Yayasan MYSDG Academy 2025" loading="lazy" decoding="async" width="677" height="900">
+        </a>
         <figcaption>APPGM SDG, Impact on grassroots presentation, Organized by Yayasan MYSDG Academy 2025</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g04.jpg" alt="Talk at Infineon, Harnessing technology for low carbon future 2025, Kulim, Kedah" loading="lazy" decoding="async" width="900" height="675">
+        <a class="gz" href="assets/gallery/g04.jpg">
+          <img src="assets/gallery/g04.jpg" alt="Talk at Infineon, Harnessing technology for low carbon future 2025, Kulim, Kedah" loading="lazy" decoding="async" width="900" height="675">
+        </a>
         <figcaption>Talk at Infineon, Harnessing technology for low carbon future 2025, Kulim, Kedah</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g05.jpg" alt="Earth Festival 2025" loading="lazy" decoding="async" width="674" height="900">
+        <a class="gz" href="assets/gallery/g05.jpg">
+          <img src="assets/gallery/g05.jpg" alt="Earth Festival 2025" loading="lazy" decoding="async" width="674" height="900">
+        </a>
         <figcaption>Earth Festival 2025</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g06.jpg" alt="Talk in Earth Festival 2025, Hin Bus Depot, Penang" loading="lazy" decoding="async" width="900" height="675">
+        <a class="gz" href="assets/gallery/g06.jpg">
+          <img src="assets/gallery/g06.jpg" alt="Talk in Earth Festival 2025, Hin Bus Depot, Penang" loading="lazy" decoding="async" width="900" height="675">
+        </a>
         <figcaption>Talk in Earth Festival 2025, Hin Bus Depot, Penang</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g07.jpg" alt="Visit by Wataniah Rejimen 504, Bukit Keteri, Perlis" loading="lazy" decoding="async" width="900" height="678">
+        <a class="gz" href="assets/gallery/g07.jpg">
+          <img src="assets/gallery/g07.jpg" alt="Visit by Wataniah Rejimen 504, Bukit Keteri, Perlis" loading="lazy" decoding="async" width="900" height="678">
+        </a>
         <figcaption>Visit by Wataniah Rejimen 504, Bukit Keteri, Perlis</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g08.jpg" alt="Padi polybag workshop with Puan Aaishah, 2025" loading="lazy" decoding="async" width="900" height="675">
+        <a class="gz" href="assets/gallery/g08.jpg">
+          <img src="assets/gallery/g08.jpg" alt="Padi polybag workshop with Puan Aaishah, 2025" loading="lazy" decoding="async" width="900" height="675">
+        </a>
         <figcaption>Padi polybag workshop with Puan Aaishah, 2025</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g09.jpg" alt="Padi Lestari workshop with Puan Wahidah Hambali 2025" loading="lazy" decoding="async" width="900" height="678">
+        <a class="gz" href="assets/gallery/g09.jpg">
+          <img src="assets/gallery/g09.jpg" alt="Padi Lestari workshop with Puan Wahidah Hambali 2025" loading="lazy" decoding="async" width="900" height="678">
+        </a>
         <figcaption>Padi Lestari workshop with Puan Wahidah Hambali 2025</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g10.jpg" alt="Padi Huma workshop, Changlun, Kedah with Universiti Utara Malaysia (UUM) 2026" loading="lazy" decoding="async" width="900" height="675">
+        <a class="gz" href="assets/gallery/g10.jpg">
+          <img src="assets/gallery/g10.jpg" alt="Padi Huma workshop, Changlun, Kedah with Universiti Utara Malaysia (UUM) 2026" loading="lazy" decoding="async" width="900" height="675">
+        </a>
         <figcaption>Padi Huma workshop, Changlun, Kedah with Universiti Utara Malaysia (UUM) 2026</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g11.jpg" alt="Eco School 3, Pottery class, 2025" loading="lazy" decoding="async" width="900" height="675">
+        <a class="gz" href="assets/gallery/g11.jpg">
+          <img src="assets/gallery/g11.jpg" alt="Eco School 3, Pottery class, 2025" loading="lazy" decoding="async" width="900" height="675">
+        </a>
         <figcaption>Eco School 3, Pottery class, 2025</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g12.jpg" alt="Tote bag class, Projek Anak Didik 2025" loading="lazy" decoding="async" width="900" height="675">
+        <a class="gz" href="assets/gallery/g12.jpg">
+          <img src="assets/gallery/g12.jpg" alt="Tote bag class, Projek Anak Didik 2025" loading="lazy" decoding="async" width="900" height="675">
+        </a>
         <figcaption>Tote bag class, Projek Anak Didik 2025</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g13.jpg" alt="Eco Heroes English class, 2026" loading="lazy" decoding="async" width="900" height="506">
+        <a class="gz" href="assets/gallery/g13.jpg">
+          <img src="assets/gallery/g13.jpg" alt="Eco Heroes English class, 2026" loading="lazy" decoding="async" width="900" height="506">
+        </a>
         <figcaption>Eco Heroes English class, 2026</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g14.jpg" alt="Paddy class with China students at Pusat Bahasa and Terjemahan, Universiti Sains Malaysia" loading="lazy" decoding="async" width="900" height="506">
+        <a class="gz" href="assets/gallery/g14.jpg">
+          <img src="assets/gallery/g14.jpg" alt="Paddy class with China students at Pusat Bahasa and Terjemahan, Universiti Sains Malaysia" loading="lazy" decoding="async" width="900" height="506">
+        </a>
         <figcaption>Paddy class with China students at Pusat Bahasa and Terjemahan, Universiti Sains Malaysia</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g15.jpg" alt="Exhibition at Penang Miaohui Festival, 2026" loading="lazy" decoding="async" width="506" height="900">
+        <a class="gz" href="assets/gallery/g15.jpg">
+          <img src="assets/gallery/g15.jpg" alt="Exhibition at Penang Miaohui Festival, 2026" loading="lazy" decoding="async" width="506" height="900">
+        </a>
         <figcaption>Exhibition at Penang Miaohui Festival, 2026</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g16.jpg" alt="Organic Rice Class at Kg Ewa, Langkawi" loading="lazy" decoding="async" width="506" height="900">
+        <a class="gz" href="assets/gallery/g16.jpg">
+          <img src="assets/gallery/g16.jpg" alt="Organic Rice Class at Kg Ewa, Langkawi" loading="lazy" decoding="async" width="506" height="900">
+        </a>
         <figcaption>Organic Rice Class at Kg Ewa, Langkawi</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g17.jpg" alt="Padiponic class" loading="lazy" decoding="async" width="506" height="900">
+        <a class="gz" href="assets/gallery/g17.jpg">
+          <img src="assets/gallery/g17.jpg" alt="Padiponic class" loading="lazy" decoding="async" width="506" height="900">
+        </a>
         <figcaption>Padiponic class</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g18.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="506">
+        <a class="gz" href="assets/gallery/g18.jpg">
+          <img src="assets/gallery/g18.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="506">
+        </a>
       </figure>
       <figure>
-        <img src="assets/gallery/g19.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="506" height="900">
+        <a class="gz" href="assets/gallery/g19.jpg">
+          <img src="assets/gallery/g19.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="506" height="900">
+        </a>
       </figure>
       <figure>
-        <img src="assets/gallery/g20.jpg" alt="Bengkel Tanam Padi, Pena Agrofarm, Pekan Nanas, Johor 2025" loading="lazy" decoding="async" width="900" height="678">
+        <a class="gz" href="assets/gallery/g20.jpg">
+          <img src="assets/gallery/g20.jpg" alt="Bengkel Tanam Padi, Pena Agrofarm, Pekan Nanas, Johor 2025" loading="lazy" decoding="async" width="900" height="678">
+        </a>
         <figcaption>Bengkel Tanam Padi, Pena Agrofarm, Pekan Nanas, Johor 2025</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g21.jpg" alt="Shortlisted for the Perak Environmental Accelerator, Yayasan Hasanah 2023" loading="lazy" decoding="async" width="900" height="883">
+        <a class="gz" href="assets/gallery/g21.jpg">
+          <img src="assets/gallery/g21.jpg" alt="Shortlisted for the Perak Environmental Accelerator, Yayasan Hasanah 2023" loading="lazy" decoding="async" width="900" height="883">
+        </a>
         <figcaption>Shortlisted for the Perak Environmental Accelerator, Yayasan Hasanah 2023</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g22.jpg" alt="Visit by 30 members of Pesticide Action Network Asia Pacific (PANAP) from Laos, Vietnam, Philippines, Bangladesh, Pakistan, and Sabah, 2024" loading="lazy" decoding="async" width="900" height="678">
+        <a class="gz" href="assets/gallery/g22.jpg">
+          <img src="assets/gallery/g22.jpg" alt="Visit by 30 members of Pesticide Action Network Asia Pacific (PANAP) from Laos, Vietnam, Philippines, Bangladesh, Pakistan, and Sabah, 2024" loading="lazy" decoding="async" width="900" height="678">
+        </a>
         <figcaption>Visit by 30 members of Pesticide Action Network Asia Pacific (PANAP) from Laos, Vietnam, Philippines, Bangladesh, Pakistan, and Sabah, 2024</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g23.jpg" alt="Visit by Pondok Modern Darussalam, Changlun, Kedah" loading="lazy" decoding="async" width="900" height="675">
+        <a class="gz" href="assets/gallery/g23.jpg">
+          <img src="assets/gallery/g23.jpg" alt="Visit by Pondok Modern Darussalam, Changlun, Kedah" loading="lazy" decoding="async" width="900" height="675">
+        </a>
         <figcaption>Visit by Pondok Modern Darussalam, Changlun, Kedah</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g24.jpg" alt="Padi Lestari workshop, Srilovely Organic Rice Farm, Sik, Kedah 2023" loading="lazy" decoding="async" width="900" height="678">
+        <a class="gz" href="assets/gallery/g24.jpg">
+          <img src="assets/gallery/g24.jpg" alt="Padi Lestari workshop, Srilovely Organic Rice Farm, Sik, Kedah 2023" loading="lazy" decoding="async" width="900" height="678">
+        </a>
         <figcaption>Padi Lestari workshop, Srilovely Organic Rice Farm, Sik, Kedah 2023</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g25.jpg" alt="Jay Kobe, Japan" loading="lazy" decoding="async" width="677" height="900">
+        <a class="gz" href="assets/gallery/g25.jpg">
+          <img src="assets/gallery/g25.jpg" alt="Jay Kobe, Japan" loading="lazy" decoding="async" width="677" height="900">
+        </a>
         <figcaption>Jay Kobe, Japan</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g26.jpg" alt="Huda, Singapore" loading="lazy" decoding="async" width="677" height="900">
+        <a class="gz" href="assets/gallery/g26.jpg">
+          <img src="assets/gallery/g26.jpg" alt="Huda, Singapore" loading="lazy" decoding="async" width="677" height="900">
+        </a>
         <figcaption>Huda, Singapore</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g27.jpg" alt="Ola, Nigeria" loading="lazy" decoding="async" width="900" height="678">
+        <a class="gz" href="assets/gallery/g27.jpg">
+          <img src="assets/gallery/g27.jpg" alt="Ola, Nigeria" loading="lazy" decoding="async" width="900" height="678">
+        </a>
         <figcaption>Ola, Nigeria</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g28.jpg" alt="Amina, Spain" loading="lazy" decoding="async" width="900" height="506">
+        <a class="gz" href="assets/gallery/g28.jpg">
+          <img src="assets/gallery/g28.jpg" alt="Amina, Spain" loading="lazy" decoding="async" width="900" height="506">
+        </a>
         <figcaption>Amina, Spain</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g29.jpg" alt="Puan Sri Normala Shamsudin, ex TV3 anchor and Majalah Nona Host" loading="lazy" decoding="async" width="900" height="676">
+        <a class="gz" href="assets/gallery/g29.jpg">
+          <img src="assets/gallery/g29.jpg" alt="Puan Sri Normala Shamsudin, ex TV3 anchor and Majalah Nona Host" loading="lazy" decoding="async" width="900" height="676">
+        </a>
         <figcaption>Puan Sri Normala Shamsudin, ex TV3 anchor and Majalah Nona Host</figcaption>
       </figure>
       <figure>
-        <img src="assets/gallery/g30.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="506" height="900">
+        <a class="gz" href="assets/gallery/g30.jpg">
+          <img src="assets/gallery/g30.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="506" height="900">
+        </a>
       </figure>
       <figure>
-        <img src="assets/gallery/g31.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="883">
+        <a class="gz" href="assets/gallery/g31.jpg">
+          <img src="assets/gallery/g31.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="883">
+        </a>
       </figure>
       <figure>
-        <img src="assets/gallery/g32.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="675">
+        <a class="gz" href="assets/gallery/g32.jpg">
+          <img src="assets/gallery/g32.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="675">
+        </a>
       </figure>
       <figure>
-        <img src="assets/gallery/g33.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="675">
+        <a class="gz" href="assets/gallery/g33.jpg">
+          <img src="assets/gallery/g33.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="675">
+        </a>
       </figure>
       <figure>
-        <img src="assets/gallery/g34.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="675" height="900">
+        <a class="gz" href="assets/gallery/g34.jpg">
+          <img src="assets/gallery/g34.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="675" height="900">
+        </a>
       </figure>
       <figure>
-        <img src="assets/gallery/g35.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="675" height="900">
+        <a class="gz" href="assets/gallery/g35.jpg">
+          <img src="assets/gallery/g35.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="675" height="900">
+        </a>
       </figure>
       <figure>
-        <img src="assets/gallery/g36.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="674" height="900">
+        <a class="gz" href="assets/gallery/g36.jpg">
+          <img src="assets/gallery/g36.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="674" height="900">
+        </a>
       </figure>
       <figure>
-        <img src="assets/gallery/g37.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="506" height="900">
+        <a class="gz" href="assets/gallery/g37.jpg">
+          <img src="assets/gallery/g37.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="506" height="900">
+        </a>
       </figure>
       <figure>
-        <img src="assets/gallery/g38.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="506" height="900">
+        <a class="gz" href="assets/gallery/g38.jpg">
+          <img src="assets/gallery/g38.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="506" height="900">
+        </a>
       </figure>
       <figure>
-        <img src="assets/gallery/g39.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="678">
+        <a class="gz" href="assets/gallery/g39.jpg">
+          <img src="assets/gallery/g39.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="678">
+        </a>
       </figure>
       <figure>
-        <img src="assets/gallery/g40.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="675">
+        <a class="gz" href="assets/gallery/g40.jpg">
+          <img src="assets/gallery/g40.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="675">
+        </a>
       </figure>
       <figure>
-        <img src="assets/gallery/g41.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="675">
+        <a class="gz" href="assets/gallery/g41.jpg">
+          <img src="assets/gallery/g41.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="675">
+        </a>
       </figure>
     </div>
   </div>
@@ -860,6 +986,20 @@ html.js .reveal.in{opacity:1;transform:none}
   </div>
 </footer>
 
+<!-- Lightbox shell. Lives in the markup rather than being built by script, so the
+     language toggle picks up its [data-en] labels on first run like everything else.
+     A <dialog> with no open attribute is display:none, so this is invisible until used
+     and costs nothing when JavaScript is off. -->
+<dialog id="lb">
+  <button class="lb-prev" type="button"><span aria-hidden="true">&#8249;</span><span class="sr" data-en="Previous photo">Gambar sebelum</span></button>
+  <button class="lb-next" type="button"><span aria-hidden="true">&#8250;</span><span class="sr" data-en="Next photo">Gambar seterusnya</span></button>
+  <button class="lb-close" type="button"><span aria-hidden="true">&times;</span><span class="sr" data-en="Close">Tutup</span></button>
+  <figure>
+    <img class="lb-img" alt="">
+    <figcaption><span class="lb-cap"></span></figcaption>
+  </figure>
+</dialog>
+
 <script>
 (function(){
   var nodes = Array.prototype.slice.call(document.querySelectorAll('[data-en]'));
@@ -909,6 +1049,73 @@ html.js .reveal.in{opacity:1;transform:none}
     }, { threshold: 0.25 });
     io2.observe(cycle);
   }
+})();
+
+/* Lightbox. Deliberately a separate function: the block above returns early on
+   browsers with no IntersectionObserver, and the gallery should still expand there. */
+(function(){
+  var lb = document.getElementById('lb');
+  if (!lb || typeof lb.showModal !== 'function') return;  // old browser keeps the plain links
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('.gal .gz'));
+  if (!links.length) return;
+
+  var img = lb.querySelector('.lb-img');
+  var cap = lb.querySelector('.lb-cap');
+  var at  = 0;
+
+  function show(n){
+    at = (n + links.length) % links.length;          // wraps at both ends
+    var a  = links[at];
+    var fc = a.parentNode.querySelector('figcaption');
+    img.src = a.getAttribute('href');
+    img.alt = a.querySelector('img').getAttribute('alt');
+    cap.textContent = fc ? fc.textContent : '';
+  }
+
+  links.forEach(function(a, n){
+    a.addEventListener('click', function(e){
+      // leave modified clicks alone so "open in new tab" still works
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      show(n);
+      lb.showModal();
+      document.documentElement.style.overflow = 'hidden';
+    });
+  });
+
+  lb.addEventListener('close', function(){
+    document.documentElement.style.overflow = '';
+    img.removeAttribute('src');        // do not keep a full size image in memory
+    if (links[at]) links[at].focus();  // hand focus back to the tile it came from
+  });
+
+  lb.querySelector('.lb-close').addEventListener('click', function(){ lb.close(); });
+  lb.querySelector('.lb-prev').addEventListener('click', function(){ show(at - 1); });
+  lb.querySelector('.lb-next').addEventListener('click', function(){ show(at + 1); });
+
+  // clicking the dialog itself means the area around the photo, so close
+  lb.addEventListener('click', function(e){ if (e.target === lb) lb.close(); });
+
+  document.addEventListener('keydown', function(e){
+    if (!lb.open) return;
+    if (e.key === 'ArrowLeft'){ e.preventDefault(); show(at - 1); }
+    if (e.key === 'ArrowRight'){ e.preventDefault(); show(at + 1); }
+  });
+
+  // Swipe. Most of ETC's visitors are on a phone, where the arrows are a small target.
+  var x0 = null, y0 = null;
+  lb.addEventListener('touchstart', function(e){
+    x0 = e.changedTouches[0].clientX; y0 = e.changedTouches[0].clientY;
+  }, { passive: true });
+  lb.addEventListener('touchend', function(e){
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    var dy = e.changedTouches[0].clientY - y0;
+    // horizontal only, so scrolling a tall caption does not flip the photo
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) show(dx < 0 ? at + 1 : at - 1);
+    x0 = y0 = null;
+  }, { passive: true });
 })();
 </script>
 </body>
