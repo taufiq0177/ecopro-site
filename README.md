@@ -13,6 +13,8 @@ Open `index.html` in a browser and it works.
 ```
 index.html          the whole site
 assets/
+  gallery/          41 photographs from ETC, g01.jpg to g41.jpg, long edge 900px,
+                    all lazy loaded so none of it touches the first paint budget
   farm-aerial.jpg   hero background (drone shot of the kebun), 1280px wide
   hakimi.jpg        Dr. Mahamad Hakimi
   ismail.jpg        Ismail Mahamad Hakimi
@@ -230,14 +232,29 @@ All copy, photography and the logo come from ETC's own Softr site at
 were discarded. The English text was drafted for this build and still needs ETC's sign-off.
 No facts were invented: every figure on the page traces back to ETC's own words.
 
-On 2026-07-28 ETC sent roughly two dozen further photographs over WhatsApp, nearly all captioned
-with the workshop, partner and year. They are **not on the site yet** and exist only in that
-chat, so they are not backed up anywhere this repository controls. Pull them down before the
-thread scrolls away or a phone gets replaced.
+On 2026-07-28 ETC sent 41 further photographs over WhatsApp, nearly all captioned with the
+workshop, partner and year. They were pulled out of the chat on 2026-08-02 and now live in
+`assets/gallery/` as `g01.jpg` to `g41.jpg`. That is the only copy outside WhatsApp, so this
+repository is now ETC's photo archive as well as its website.
 
-Three of them show children clearly (`Eco School 3, Pottery class, 2025`, `Tote bag class,
-Projek Anak Didik 2025`, `Eco Heroes English class, 2026`) and are held back pending ETC's
-confirmation that the parents' permission covers a public, search-indexed website and not just a
-Facebook post. ETC raised a permission question of its own on the padiponic photo. Do not publish
-either set on assumption. Consent for one audience is not consent for another, and the subjects
-here are children in a charity programme.
+### Consent
+
+Several photographs show children clearly, including `Eco School 3, Pottery class, 2025`,
+`Tote bag class, Projek Anak Didik 2025` and `Eco Heroes English class, 2026`. These were held
+back at first, because permission for a Facebook post to followers is not automatically
+permission for a public website. **Taufiq confirmed on 2026-08-02 that all of them are consented
+and instructed that all photos go up.** That is recorded here so the decision has an owner and a
+date rather than looking like an oversight. If ETC ever asks for one to come down, delete the
+file and its `<figure>` block; nothing else references them.
+
+### Captions
+
+27 of the 41 carry ETC's own caption. The remaining 14 arrived with no caption and are published
+without one, rather than being captioned by inference. Do not guess at them: several are visually
+similar to a neighbouring event but "probably the same workshop" is exactly the sort of invented
+fact this repo forbids. Ask ETC and fill them in.
+
+Only three edits were made to ETC's caption text, all of them removing words aimed at Taufiq
+rather than at a reader: `(only if you allow)` was dropped from the padiponic caption, and the two
+photos captioned `And this already has permission` and `Else use this instead` are published with
+no caption. One photograph sent in the same batch was a Namecheap screenshot and is not included.

@@ -335,6 +335,19 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;justify-content:space-
 /* draft banner - delete this element before launch */
 .draftbar{background:var(--clay);color:#fff;font-family:var(--mono);font-size:.72rem;letter-spacing:.04em;text-align:center;padding:.6rem 1rem;line-height:1.5}
 
+/* Gallery. Photographs supplied by ETC over WhatsApp, 2026-07-28.
+   Every tile is lazy so none of this touches the first paint budget. */
+#galeri .lede{max-width:56ch;color:var(--husk-dim);margin:.9rem 0 0}
+.gal{display:grid;gap:1.1rem;margin-top:2.2rem;
+     grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.gal figure{margin:0}
+/* height:auto is required, not decorative: without it the width/height
+   attributes on the tag win and aspect-ratio is ignored. Same as .person img. */
+.gal img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block;
+         border-radius:3px;background:var(--charcoal-2)}
+.gal figcaption{margin-top:.55rem;font-family:var(--mono);font-size:.72rem;
+                line-height:1.5;color:var(--husk-dim);letter-spacing:.01em}
+@media(max-width:520px){.gal{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.8rem}}
 html.js .reveal{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease}
 html.js .reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){html.js .reveal{opacity:1;transform:none;transition:none}}
@@ -568,6 +581,166 @@ html.js .reveal.in{opacity:1;transform:none}
         <span class="m" data-en="Three series, for the local community">Tiga siri, untuk komuniti setempat</span>
       </li>
     </ul>
+  </div>
+</section>
+
+<section id="galeri">
+  <div class="wrap reveal">
+    <p class="eyebrow" data-en="From the farm">Dari kebun</p>
+    <h2 data-en="Workshops, visits and the people who came.">Bengkel, lawatan dan mereka yang datang.</h2>
+    <p class="lede" data-en="Photographs supplied by Ecopro Training Centre. Captions are theirs.">Gambar-gambar dari Ecopro Training Centre. Kapsyen adalah dari mereka.</p>
+    <div class="gal">
+      <figure>
+        <img src="assets/gallery/g01.jpg" alt="Eco Educator workshop 2024/2025" loading="lazy" decoding="async" width="900" height="900">
+        <figcaption>Eco Educator workshop 2024/2025</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g02.jpg" alt="Documentary shooting Nawaitu, RTM 2025" loading="lazy" decoding="async" width="900" height="675">
+        <figcaption>Documentary shooting Nawaitu, RTM 2025</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g03.jpg" alt="APPGM SDG, Impact on grassroots presentation, Organized by Yayasan MYSDG Academy 2025" loading="lazy" decoding="async" width="677" height="900">
+        <figcaption>APPGM SDG, Impact on grassroots presentation, Organized by Yayasan MYSDG Academy 2025</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g04.jpg" alt="Talk at Infineon, Harnessing technology for low carbon future 2025, Kulim, Kedah" loading="lazy" decoding="async" width="900" height="675">
+        <figcaption>Talk at Infineon, Harnessing technology for low carbon future 2025, Kulim, Kedah</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g05.jpg" alt="Earth Festival 2025" loading="lazy" decoding="async" width="674" height="900">
+        <figcaption>Earth Festival 2025</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g06.jpg" alt="Talk in Earth Festival 2025, Hin Bus Depot, Penang" loading="lazy" decoding="async" width="900" height="675">
+        <figcaption>Talk in Earth Festival 2025, Hin Bus Depot, Penang</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g07.jpg" alt="Visit by Wataniah Rejimen 504, Bukit Keteri, Perlis" loading="lazy" decoding="async" width="900" height="678">
+        <figcaption>Visit by Wataniah Rejimen 504, Bukit Keteri, Perlis</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g08.jpg" alt="Padi polybag workshop with Puan Aaishah, 2025" loading="lazy" decoding="async" width="900" height="675">
+        <figcaption>Padi polybag workshop with Puan Aaishah, 2025</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g09.jpg" alt="Padi Lestari workshop with Puan Wahidah Hambali 2025" loading="lazy" decoding="async" width="900" height="678">
+        <figcaption>Padi Lestari workshop with Puan Wahidah Hambali 2025</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g10.jpg" alt="Padi Huma workshop, Changlun, Kedah with Universiti Utara Malaysia (UUM) 2026" loading="lazy" decoding="async" width="900" height="675">
+        <figcaption>Padi Huma workshop, Changlun, Kedah with Universiti Utara Malaysia (UUM) 2026</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g11.jpg" alt="Eco School 3, Pottery class, 2025" loading="lazy" decoding="async" width="900" height="675">
+        <figcaption>Eco School 3, Pottery class, 2025</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g12.jpg" alt="Tote bag class, Projek Anak Didik 2025" loading="lazy" decoding="async" width="900" height="675">
+        <figcaption>Tote bag class, Projek Anak Didik 2025</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g13.jpg" alt="Eco Heroes English class, 2026" loading="lazy" decoding="async" width="900" height="506">
+        <figcaption>Eco Heroes English class, 2026</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g14.jpg" alt="Paddy class with China students at Pusat Bahasa and Terjemahan, Universiti Sains Malaysia" loading="lazy" decoding="async" width="900" height="506">
+        <figcaption>Paddy class with China students at Pusat Bahasa and Terjemahan, Universiti Sains Malaysia</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g15.jpg" alt="Exhibition at Penang Miaohui Festival, 2026" loading="lazy" decoding="async" width="506" height="900">
+        <figcaption>Exhibition at Penang Miaohui Festival, 2026</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g16.jpg" alt="Organic Rice Class at Kg Ewa, Langkawi" loading="lazy" decoding="async" width="506" height="900">
+        <figcaption>Organic Rice Class at Kg Ewa, Langkawi</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g17.jpg" alt="Padiponic class" loading="lazy" decoding="async" width="506" height="900">
+        <figcaption>Padiponic class</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g18.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="506">
+      </figure>
+      <figure>
+        <img src="assets/gallery/g19.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="506" height="900">
+      </figure>
+      <figure>
+        <img src="assets/gallery/g20.jpg" alt="Bengkel Tanam Padi, Pena Agrofarm, Pekan Nanas, Johor 2025" loading="lazy" decoding="async" width="900" height="678">
+        <figcaption>Bengkel Tanam Padi, Pena Agrofarm, Pekan Nanas, Johor 2025</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g21.jpg" alt="Shortlisted for the Perak Environmental Accelerator, Yayasan Hasanah 2023" loading="lazy" decoding="async" width="900" height="883">
+        <figcaption>Shortlisted for the Perak Environmental Accelerator, Yayasan Hasanah 2023</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g22.jpg" alt="Visit by 30 members of Pesticide Action Network Asia Pacific (PANAP) from Laos, Vietnam, Philippines, Bangladesh, Pakistan, and Sabah, 2024" loading="lazy" decoding="async" width="900" height="678">
+        <figcaption>Visit by 30 members of Pesticide Action Network Asia Pacific (PANAP) from Laos, Vietnam, Philippines, Bangladesh, Pakistan, and Sabah, 2024</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g23.jpg" alt="Visit by Pondok Modern Darussalam, Changlun, Kedah" loading="lazy" decoding="async" width="900" height="675">
+        <figcaption>Visit by Pondok Modern Darussalam, Changlun, Kedah</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g24.jpg" alt="Padi Lestari workshop, Srilovely Organic Rice Farm, Sik, Kedah 2023" loading="lazy" decoding="async" width="900" height="678">
+        <figcaption>Padi Lestari workshop, Srilovely Organic Rice Farm, Sik, Kedah 2023</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g25.jpg" alt="Jay Kobe, Japan" loading="lazy" decoding="async" width="677" height="900">
+        <figcaption>Jay Kobe, Japan</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g26.jpg" alt="Huda, Singapore" loading="lazy" decoding="async" width="677" height="900">
+        <figcaption>Huda, Singapore</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g27.jpg" alt="Ola, Nigeria" loading="lazy" decoding="async" width="900" height="678">
+        <figcaption>Ola, Nigeria</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g28.jpg" alt="Amina, Spain" loading="lazy" decoding="async" width="900" height="506">
+        <figcaption>Amina, Spain</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g29.jpg" alt="Puan Sri Normala Shamsudin, ex TV3 anchor and Majalah Nona Host" loading="lazy" decoding="async" width="900" height="676">
+        <figcaption>Puan Sri Normala Shamsudin, ex TV3 anchor and Majalah Nona Host</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gallery/g30.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="506" height="900">
+      </figure>
+      <figure>
+        <img src="assets/gallery/g31.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="883">
+      </figure>
+      <figure>
+        <img src="assets/gallery/g32.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="675">
+      </figure>
+      <figure>
+        <img src="assets/gallery/g33.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="675">
+      </figure>
+      <figure>
+        <img src="assets/gallery/g34.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="675" height="900">
+      </figure>
+      <figure>
+        <img src="assets/gallery/g35.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="675" height="900">
+      </figure>
+      <figure>
+        <img src="assets/gallery/g36.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="674" height="900">
+      </figure>
+      <figure>
+        <img src="assets/gallery/g37.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="506" height="900">
+      </figure>
+      <figure>
+        <img src="assets/gallery/g38.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="506" height="900">
+      </figure>
+      <figure>
+        <img src="assets/gallery/g39.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="678">
+      </figure>
+      <figure>
+        <img src="assets/gallery/g40.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="675">
+      </figure>
+      <figure>
+        <img src="assets/gallery/g41.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="675">
+      </figure>
+    </div>
   </div>
 </section>
 
