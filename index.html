@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ecopro Training Centre - Kebun Abi</title>
-<meta name="description" content="Pusat latihan pertanian dan penternakan lestari di Kampung Nesam, Kangar, Perlis. Kompos, vermikompos, BSFL, Azolla, padi lestari dan ikan keli lestari.">
+<meta name="description" content="Pusat latihan pertanian dan penternakan lestari di Kampung Nesam, Kangar, Perlis. Kompos, vermikompos, BSFL, Azolla, padi lestari dan penternakan ayam.">
 
 <!-- PREVIEW ONLY. Keeps the temporary GitHub Pages copy out of Google so it
      cannot compete with the real domain later. Delete this line at launch. -->
@@ -178,19 +178,27 @@ figcaption{font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;color:va
   color:var(--clay);border:1px dashed var(--clay);padding:.55rem .8rem;text-align:center;margin:1rem 0 0;
 }
 
-@media(min-width:860px){
-  .cycle{aspect-ratio:1/1}
+/* The ring only appears from 1180px. Eight nodes need a wider circle than six
+   did, and node 07 carries a full paragraph: at 660px it overlapped its
+   neighbours. Below this the stacked list handles any length. */
+@media(min-width:1180px){
+  .cycle{aspect-ratio:1/1;max-width:1000px}
   .cycle-svg{display:block;position:absolute;inset:0;width:100%;height:100%}
   .cycle-list{padding:0;display:block;height:100%}
   .cycle-list::before{display:none}
-  .cycle-list li{position:absolute;width:27%;transform:translate(-50%,-50%)}
+  /* Eight nodes on a circle of radius 36%, starting at the top and going
+     clockwise every 45 degrees. Narrower than the old hexagon because the
+     three and nine o'clock nodes would otherwise run past the container. */
+  .cycle-list li{position:absolute;width:24%;transform:translate(-50%,-50%)}
   .cycle-list li::before{display:none}
-  .cycle-list li:nth-child(1){left:50%;top:11%}
-  .cycle-list li:nth-child(2){left:83.8%;top:30.5%}
-  .cycle-list li:nth-child(3){left:83.8%;top:69.5%}
-  .cycle-list li:nth-child(4){left:50%;top:89%}
-  .cycle-list li:nth-child(5){left:16.2%;top:69.5%}
-  .cycle-list li:nth-child(6){left:16.2%;top:30.5%}
+  .cycle-list li:nth-child(1){left:50%;top:14%}
+  .cycle-list li:nth-child(2){left:75.5%;top:24.5%}
+  .cycle-list li:nth-child(3){left:86%;top:50%}
+  .cycle-list li:nth-child(4){left:75.5%;top:75.5%}
+  .cycle-list li:nth-child(5){left:50%;top:86%}
+  .cycle-list li:nth-child(6){left:24.5%;top:75.5%}
+  .cycle-list li:nth-child(7){left:14%;top:50%}
+  .cycle-list li:nth-child(8){left:24.5%;top:24.5%}
   .loopback{display:none}
 }
 .ring{fill:none;stroke:var(--clay);stroke-width:.7;opacity:.55}
@@ -338,7 +346,19 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;justify-content:space-
 /* Gallery. Photographs supplied by ETC over WhatsApp, 2026-07-28.
    Every tile is lazy so none of this touches the first paint budget. */
 #galeri .lede{max-width:56ch;color:var(--husk-dim);margin:.9rem 0 0}
-.gal{display:grid;gap:1.1rem;margin-top:2.2rem;
+
+/* Sakiinah files the photographs by category, so the category is the heading
+   and the caption underneath only carries what is specific to that photo. */
+.galgroup{margin-top:3.4rem;border-top:1px solid rgba(228,226,211,.13);padding-top:1.4rem}
+.galgroup:first-of-type{margin-top:2.8rem}
+.galgroup h3{margin:0;font-family:var(--mono);font-size:.78rem;letter-spacing:.14em;
+             text-transform:uppercase;color:var(--leaf-lift);font-weight:400}
+.galnote{margin:.5rem 0 0}
+.galink{color:var(--leaf-lift);text-decoration:none;
+        border-bottom:1px solid rgba(180,206,58,.5);white-space:nowrap}
+.galink:hover{border-bottom-color:var(--leaf-lift)}
+
+.gal{display:grid;gap:1.1rem;margin-top:1.4rem;
      grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 .gal figure{margin:0}
 /* height:auto is required, not decorative: without it the width/height
@@ -435,7 +455,7 @@ html.js .reveal.in{opacity:1;transform:none}
     <div class="prose">
       <p class="eyebrow" data-en="About us">Tentang kami</p>
       <h2 data-en="A training centre inside its own community.">Sebuah pusat latihan dalam komuniti.</h2>
-      <p data-en="Ecopro Training Centre was founded in 2016 by Dr. Mahamad Hakimi bin Ibrahim, a son of Perlis, and began operating in 2020. Since then it has run workshops and partnerships in sustainable farming and livestock.">Ecopro Training Centre diasaskan oleh Dr. Mahamad Hakimi bin Ibrahim, anak jati Perlis, pada tahun 2016 dan mula beroperasi pada tahun 2020. Sejak itu ETC mengadakan pelbagai bengkel dan kerjasama mengenai pertanian dan penternakan secara lestari.</p>
+      <p data-en="Ecopro Training Centre was founded in 2016 by Dr. Mahamad Hakimi bin Ibrahim, who hails from Perlis, and began operating in 2020. Since then it has run workshops and partnerships in sustainable farming and livestock.">Ecopro Training Centre diasaskan oleh Dr. Mahamad Hakimi bin Ibrahim, anak jati Perlis, pada tahun 2016 dan mula beroperasi pada tahun 2020. Sejak itu ETC mengadakan pelbagai bengkel dan kerjasama mengenai pertanian dan penternakan secara lestari.</p>
       <p data-en="Through ecological integration, ETC aims to be a place where the community learns about sustainability and environmental education. Since 2020 it has hosted 25 industrial-training students from a range of fields and universities, alongside volunteers who come to learn.">Melalui integrasi secara ekologi, ETC berhasrat menjadi tempat komuniti mempelajari kelestarian alam dan pendidikan alam sekitar. Semenjak 2020, ETC telah menerima 25 pelajar latihan industri dari pelbagai bidang dan universiti, serta sukarelawan yang datang untuk belajar.</p>
       <p class="close" data-en="This is not a demonstration plot. It is worked every day, and that is what gets taught.">Kebun ini bukan taman pameran. Ia diusahakan setiap hari, dan itulah yang diajar.</p>
     </div>
@@ -451,7 +471,7 @@ html.js .reveal.in{opacity:1;transform:none}
         <dt data-en="Lead trainer">Pelatih utama</dt>
         <dd>Dr. Mahamad Hakimi bin Ibrahim</dd>
         <dt data-en="Fields taught">Bidang latihan</dt>
-        <dd data-en="Compost, vermicompost, BSFL, Azolla, biochar, sustainable rice, sustainable catfish">Kompos, vermikompos, BSFL, Azolla, biochar, padi lestari, ikan keli lestari</dd>
+        <dd data-en="Compost, vermicompost, BSFL, Azolla, biochar, sustainable rice, chicken farming">Kompos, vermikompos, BSFL, Azolla, biochar, padi lestari, penternakan ayam</dd>
       </dl>
     </div>
   </div>
@@ -469,12 +489,14 @@ html.js .reveal.in{opacity:1;transform:none}
       <svg class="cycle-svg" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
         <circle class="ring" cx="50" cy="50" r="39"></circle>
         <g class="chev">
-          <path d="M48.2 8.2 L51.8 11 L48.2 13.8" transform="rotate(30 50 50)"></path>
-          <path d="M48.2 8.2 L51.8 11 L48.2 13.8" transform="rotate(90 50 50)"></path>
-          <path d="M48.2 8.2 L51.8 11 L48.2 13.8" transform="rotate(150 50 50)"></path>
-          <path d="M48.2 8.2 L51.8 11 L48.2 13.8" transform="rotate(210 50 50)"></path>
-          <path d="M48.2 8.2 L51.8 11 L48.2 13.8" transform="rotate(270 50 50)"></path>
-          <path d="M48.2 8.2 L51.8 11 L48.2 13.8" transform="rotate(330 50 50)"></path>
+          <path d="M48.2 8.2 L51.8 11 L48.2 13.8" transform="rotate(22.5 50 50)"></path>
+          <path d="M48.2 8.2 L51.8 11 L48.2 13.8" transform="rotate(67.5 50 50)"></path>
+          <path d="M48.2 8.2 L51.8 11 L48.2 13.8" transform="rotate(112.5 50 50)"></path>
+          <path d="M48.2 8.2 L51.8 11 L48.2 13.8" transform="rotate(157.5 50 50)"></path>
+          <path d="M48.2 8.2 L51.8 11 L48.2 13.8" transform="rotate(202.5 50 50)"></path>
+          <path d="M48.2 8.2 L51.8 11 L48.2 13.8" transform="rotate(247.5 50 50)"></path>
+          <path d="M48.2 8.2 L51.8 11 L48.2 13.8" transform="rotate(292.5 50 50)"></path>
+          <path d="M48.2 8.2 L51.8 11 L48.2 13.8" transform="rotate(337.5 50 50)"></path>
         </g>
       </svg>
 
@@ -506,8 +528,18 @@ html.js .reveal.in{opacity:1;transform:none}
         </li>
         <li class="node">
           <span class="step">06</span>
-          <span class="name" data-en="Catfish &amp; rice">Ikan keli &amp; padi</span>
-          <p class="note" data-en="Fed by this cycle, and what is left returns to step 01.">Diberi makan oleh kitaran ini, dan sisanya kembali ke langkah 01.</p>
+          <span class="name" data-en="Integrated duck &amp; organic rice farming">Penternakan itik &amp; padi organik bersepadu</span>
+          <p class="note" data-en="Using the System of Rice Intensification (SRI) method.">Menggunakan kaedah System of Rice Intensification (SRI).</p>
+        </li>
+        <li class="node">
+          <span class="step">07</span>
+          <span class="name">Biochar</span>
+          <p class="note" data-en="A stable, carbon-rich charcoal made from agricultural waste (coconut shells, bamboo, wood chips, rice husks) through a heating process called pyrolysis. It improves soil health, holds water and nutrients, and safely stores carbon for hundreds of years.">Arang kaya karbon yang stabil, dihasilkan daripada sisa pertanian (tempurung kelapa, buluh, cebisan kayu, sekam padi) melalui proses pemanasan bernama pirolisis. Ia menyuburkan tanah, menahan air dan nutrien, serta menyimpan karbon dengan selamat selama ratusan tahun.</p>
+        </li>
+        <li class="node">
+          <span class="step">08</span>
+          <span class="name" data-en="Urban rice farming">Padi bandar</span>
+          <p class="note" data-en="Paddy polybag, Bendang Mini and the Padiponic class. What is left returns to step 01.">Padi polibeg, Bendang Mini dan kelas Padiponik. Sisanya kembali ke langkah 01.</p>
         </li>
       </ol>
       <p class="loopback" data-en="&#8629; back to 01">&#8629; kembali ke 01</p>
@@ -633,240 +665,303 @@ html.js .reveal.in{opacity:1;transform:none}
     <p class="eyebrow" data-en="From the farm">Dari kebun</p>
     <h2 data-en="Workshops, visits and the people who came.">Bengkel, lawatan dan mereka yang datang.</h2>
     <p class="lede" data-en="Photographs supplied by Ecopro Training Centre. Captions are theirs.">Gambar-gambar dari Ecopro Training Centre. Kapsyen adalah dari mereka.</p>
-    <div class="gal">
-      <figure>
-        <a class="gz" href="assets/gallery/g01.jpg">
-          <img src="assets/gallery/g01.jpg" alt="Eco Educator workshop 2024/2025" loading="lazy" decoding="async" width="900" height="900">
-        </a>
-        <figcaption>Eco Educator workshop 2024/2025</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g02.jpg">
-          <img src="assets/gallery/g02.jpg" alt="Documentary shooting Nawaitu, RTM 2025" loading="lazy" decoding="async" width="900" height="675">
-        </a>
-        <figcaption>Documentary shooting Nawaitu, RTM 2025</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g03.jpg">
-          <img src="assets/gallery/g03.jpg" alt="APPGM SDG, Impact on grassroots presentation, Organized by Yayasan MYSDG Academy 2025" loading="lazy" decoding="async" width="677" height="900">
-        </a>
-        <figcaption>APPGM SDG, Impact on grassroots presentation, Organized by Yayasan MYSDG Academy 2025</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g04.jpg">
-          <img src="assets/gallery/g04.jpg" alt="Talk at Infineon, Harnessing technology for low carbon future 2025, Kulim, Kedah" loading="lazy" decoding="async" width="900" height="675">
-        </a>
-        <figcaption>Talk at Infineon, Harnessing technology for low carbon future 2025, Kulim, Kedah</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g05.jpg">
-          <img src="assets/gallery/g05.jpg" alt="Earth Festival 2025" loading="lazy" decoding="async" width="674" height="900">
-        </a>
-        <figcaption>Earth Festival 2025</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g06.jpg">
-          <img src="assets/gallery/g06.jpg" alt="Talk in Earth Festival 2025, Hin Bus Depot, Penang" loading="lazy" decoding="async" width="900" height="675">
-        </a>
-        <figcaption>Talk in Earth Festival 2025, Hin Bus Depot, Penang</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g07.jpg">
-          <img src="assets/gallery/g07.jpg" alt="Visit by Wataniah Rejimen 504, Bukit Keteri, Perlis" loading="lazy" decoding="async" width="900" height="678">
-        </a>
-        <figcaption>Visit by Wataniah Rejimen 504, Bukit Keteri, Perlis</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g08.jpg">
-          <img src="assets/gallery/g08.jpg" alt="Padi polybag workshop with Puan Aaishah, 2025" loading="lazy" decoding="async" width="900" height="675">
-        </a>
-        <figcaption>Padi polybag workshop with Puan Aaishah, 2025</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g09.jpg">
-          <img src="assets/gallery/g09.jpg" alt="Padi Lestari workshop with Puan Wahidah Hambali 2025" loading="lazy" decoding="async" width="900" height="678">
-        </a>
-        <figcaption>Padi Lestari workshop with Puan Wahidah Hambali 2025</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g10.jpg">
-          <img src="assets/gallery/g10.jpg" alt="Padi Huma workshop, Changlun, Kedah with Universiti Utara Malaysia (UUM) 2026" loading="lazy" decoding="async" width="900" height="675">
-        </a>
-        <figcaption>Padi Huma workshop, Changlun, Kedah with Universiti Utara Malaysia (UUM) 2026</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g11.jpg">
-          <img src="assets/gallery/g11.jpg" alt="Eco School 3, Pottery class, 2025" loading="lazy" decoding="async" width="900" height="675">
-        </a>
-        <figcaption>Eco School 3, Pottery class, 2025</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g12.jpg">
-          <img src="assets/gallery/g12.jpg" alt="Tote bag class, Projek Anak Didik 2025" loading="lazy" decoding="async" width="900" height="675">
-        </a>
-        <figcaption>Tote bag class, Projek Anak Didik 2025</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g13.jpg">
-          <img src="assets/gallery/g13.jpg" alt="Eco Heroes English class, 2026" loading="lazy" decoding="async" width="900" height="506">
-        </a>
-        <figcaption>Eco Heroes English class, 2026</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g14.jpg">
-          <img src="assets/gallery/g14.jpg" alt="Paddy class with China students at Pusat Bahasa and Terjemahan, Universiti Sains Malaysia" loading="lazy" decoding="async" width="900" height="506">
-        </a>
-        <figcaption>Paddy class with China students at Pusat Bahasa and Terjemahan, Universiti Sains Malaysia</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g15.jpg">
-          <img src="assets/gallery/g15.jpg" alt="Exhibition at Penang Miaohui Festival, 2026" loading="lazy" decoding="async" width="506" height="900">
-        </a>
-        <figcaption>Exhibition at Penang Miaohui Festival, 2026</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g16.jpg">
-          <img src="assets/gallery/g16.jpg" alt="Organic Rice Class at Kg Ewa, Langkawi" loading="lazy" decoding="async" width="506" height="900">
-        </a>
-        <figcaption>Organic Rice Class at Kg Ewa, Langkawi</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g17.jpg">
-          <img src="assets/gallery/g17.jpg" alt="Padiponic class" loading="lazy" decoding="async" width="506" height="900">
-        </a>
-        <figcaption>Padiponic class</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g18.jpg">
-          <img src="assets/gallery/g18.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="506">
-        </a>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g19.jpg">
-          <img src="assets/gallery/g19.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="506" height="900">
-        </a>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g20.jpg">
-          <img src="assets/gallery/g20.jpg" alt="Bengkel Tanam Padi, Pena Agrofarm, Pekan Nanas, Johor 2025" loading="lazy" decoding="async" width="900" height="678">
-        </a>
-        <figcaption>Bengkel Tanam Padi, Pena Agrofarm, Pekan Nanas, Johor 2025</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g21.jpg">
-          <img src="assets/gallery/g21.jpg" alt="Shortlisted for the Perak Environmental Accelerator, Yayasan Hasanah 2023" loading="lazy" decoding="async" width="900" height="883">
-        </a>
-        <figcaption>Shortlisted for the Perak Environmental Accelerator, Yayasan Hasanah 2023</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g22.jpg">
-          <img src="assets/gallery/g22.jpg" alt="Visit by 30 members of Pesticide Action Network Asia Pacific (PANAP) from Laos, Vietnam, Philippines, Bangladesh, Pakistan, and Sabah, 2024" loading="lazy" decoding="async" width="900" height="678">
-        </a>
-        <figcaption>Visit by 30 members of Pesticide Action Network Asia Pacific (PANAP) from Laos, Vietnam, Philippines, Bangladesh, Pakistan, and Sabah, 2024</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g23.jpg">
-          <img src="assets/gallery/g23.jpg" alt="Visit by Pondok Modern Darussalam, Changlun, Kedah" loading="lazy" decoding="async" width="900" height="675">
-        </a>
-        <figcaption>Visit by Pondok Modern Darussalam, Changlun, Kedah</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g24.jpg">
-          <img src="assets/gallery/g24.jpg" alt="Padi Lestari workshop, Srilovely Organic Rice Farm, Sik, Kedah 2023" loading="lazy" decoding="async" width="900" height="678">
-        </a>
-        <figcaption>Padi Lestari workshop, Srilovely Organic Rice Farm, Sik, Kedah 2023</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g25.jpg">
-          <img src="assets/gallery/g25.jpg" alt="Jay Kobe, Japan" loading="lazy" decoding="async" width="677" height="900">
-        </a>
-        <figcaption>Jay Kobe, Japan</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g26.jpg">
-          <img src="assets/gallery/g26.jpg" alt="Huda, Singapore" loading="lazy" decoding="async" width="677" height="900">
-        </a>
-        <figcaption>Huda, Singapore</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g27.jpg">
-          <img src="assets/gallery/g27.jpg" alt="Ola, Nigeria" loading="lazy" decoding="async" width="900" height="678">
-        </a>
-        <figcaption>Ola, Nigeria</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g28.jpg">
-          <img src="assets/gallery/g28.jpg" alt="Amina, Spain" loading="lazy" decoding="async" width="900" height="506">
-        </a>
-        <figcaption>Amina, Spain</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g29.jpg">
-          <img src="assets/gallery/g29.jpg" alt="Puan Sri Normala Shamsudin, ex TV3 anchor and Majalah Nona Host" loading="lazy" decoding="async" width="900" height="676">
-        </a>
-        <figcaption>Puan Sri Normala Shamsudin, ex TV3 anchor and Majalah Nona Host</figcaption>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g30.jpg">
-          <img src="assets/gallery/g30.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="506" height="900">
-        </a>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g31.jpg">
-          <img src="assets/gallery/g31.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="883">
-        </a>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g32.jpg">
-          <img src="assets/gallery/g32.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="675">
-        </a>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g33.jpg">
-          <img src="assets/gallery/g33.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="675">
-        </a>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g34.jpg">
-          <img src="assets/gallery/g34.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="675" height="900">
-        </a>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g35.jpg">
-          <img src="assets/gallery/g35.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="675" height="900">
-        </a>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g36.jpg">
-          <img src="assets/gallery/g36.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="674" height="900">
-        </a>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g37.jpg">
-          <img src="assets/gallery/g37.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="506" height="900">
-        </a>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g38.jpg">
-          <img src="assets/gallery/g38.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="506" height="900">
-        </a>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g39.jpg">
-          <img src="assets/gallery/g39.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="678">
-        </a>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g40.jpg">
-          <img src="assets/gallery/g40.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="675">
-        </a>
-      </figure>
-      <figure>
-        <a class="gz" href="assets/gallery/g41.jpg">
-          <img src="assets/gallery/g41.jpg" alt="Ecopro Training Centre, Kebun Abi" loading="lazy" decoding="async" width="900" height="675">
-        </a>
-      </figure>
-    </div>
+      <div class="galgroup">
+        <h3 data-en="Workshops &amp; training">Bengkel &amp; latihan</h3>
+        <div class="gal">
+          <figure>
+            <a class="gz" href="assets/gallery/g01.jpg">
+              <img src="assets/gallery/g01.jpg" alt="All Party Parliamentary Group (APPGM), Eco Educator training for B40 youth in Perlis 2024/2025." loading="lazy" decoding="async" width="900" height="900">
+            </a>
+            <figcaption>All Party Parliamentary Group (APPGM), Eco Educator training for B40 youth in Perlis 2024/2025.</figcaption>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g08.jpg">
+              <img src="assets/gallery/g08.jpg" alt="Padi polybag workshop with Puan Aaishah, 2025" loading="lazy" decoding="async" width="900" height="675">
+            </a>
+            <figcaption>Padi polybag workshop with Puan Aaishah, 2025</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="galgroup">
+        <h3 data-en="Workshops outside Perlis">Bengkel di luar Perlis</h3>
+        <div class="gal">
+          <figure>
+            <a class="gz" href="assets/gallery/g09.jpg">
+              <img src="assets/gallery/g09.jpg" alt="Padi Lestari workshop with Puan Wahidah Hambali 2025" loading="lazy" decoding="async" width="900" height="678">
+            </a>
+            <figcaption>Padi Lestari workshop with Puan Wahidah Hambali 2025</figcaption>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g10.jpg">
+              <img src="assets/gallery/g10.jpg" alt="Padi Huma workshop, Changlun, Kedah with Universiti Utara Malaysia (UUM) 2026" loading="lazy" decoding="async" width="900" height="675">
+            </a>
+            <figcaption>Padi Huma workshop, Changlun, Kedah with Universiti Utara Malaysia (UUM) 2026</figcaption>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g20.jpg">
+              <img src="assets/gallery/g20.jpg" alt="Bengkel Tanam Padi, Pena Agrofarm, Pekan Nanas, Johor 2025" loading="lazy" decoding="async" width="900" height="678">
+            </a>
+            <figcaption>Bengkel Tanam Padi, Pena Agrofarm, Pekan Nanas, Johor 2025</figcaption>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g24.jpg">
+              <img src="assets/gallery/g24.jpg" alt="Padi Lestari workshop, Srilovely Organic Rice Farm, Sik, Kedah 2023" loading="lazy" decoding="async" width="900" height="678">
+            </a>
+            <figcaption>Padi Lestari workshop, Srilovely Organic Rice Farm, Sik, Kedah 2023</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="galgroup">
+        <h3 data-en="Padi for kids class">Kelas padi untuk kanak-kanak</h3>
+        <div class="gal">
+          <figure>
+            <a class="gz" href="assets/gallery/g14.jpg">
+              <img src="assets/gallery/g14.jpg" alt="Paddy class with China students at Pusat Bahasa and Terjemahan, Universiti Sains Malaysia" loading="lazy" decoding="async" width="900" height="506">
+            </a>
+            <figcaption>Paddy class with China students at Pusat Bahasa and Terjemahan, Universiti Sains Malaysia</figcaption>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g17.jpg">
+              <img src="assets/gallery/g17.jpg" alt="Padiponic class" loading="lazy" decoding="async" width="506" height="900">
+            </a>
+            <figcaption>Padiponic class</figcaption>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g18.jpg">
+              <img src="assets/gallery/g18.jpg" alt="Padi for kids class" loading="lazy" decoding="async" width="900" height="506">
+            </a>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g19.jpg">
+              <img src="assets/gallery/g19.jpg" alt="Padi for kids class" loading="lazy" decoding="async" width="506" height="900">
+            </a>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g30.jpg">
+              <img src="assets/gallery/g30.jpg" alt="Padi for kids class" loading="lazy" decoding="async" width="506" height="900">
+            </a>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g35.jpg">
+              <img src="assets/gallery/g35.jpg" alt="Padi for kids class" loading="lazy" decoding="async" width="675" height="900">
+            </a>
+          </figure>
+        </div>
+      </div>
+      <div class="galgroup">
+        <h3 data-en="Farmers field school">Sekolah lapangan petani</h3>
+        <div class="gal">
+          <figure>
+            <a class="gz" href="assets/gallery/g16.jpg">
+              <img src="assets/gallery/g16.jpg" alt="Organic Rice Class at Kg Ewa, Langkawi" loading="lazy" decoding="async" width="506" height="900">
+            </a>
+            <figcaption>Organic Rice Class at Kg Ewa, Langkawi</figcaption>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g36.jpg">
+              <img src="assets/gallery/g36.jpg" alt="Kg Ewa, Langkawi" loading="lazy" decoding="async" width="674" height="900">
+            </a>
+            <figcaption>Kg Ewa, Langkawi</figcaption>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g37.jpg">
+              <img src="assets/gallery/g37.jpg" alt="Kg Ewa, Langkawi" loading="lazy" decoding="async" width="506" height="900">
+            </a>
+            <figcaption>Kg Ewa, Langkawi</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="galgroup">
+        <h3 data-en="Charity program: Kebun School with Projek Anak Didik">Program kebajikan: Kebun School bersama Projek Anak Didik</h3>
+        <div class="gal">
+          <figure>
+            <a class="gz" href="assets/gallery/g11.jpg">
+              <img src="assets/gallery/g11.jpg" alt="Eco School 3, Pottery class, 2025" loading="lazy" decoding="async" width="900" height="675">
+            </a>
+            <figcaption>Eco School 3, Pottery class, 2025</figcaption>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g12.jpg">
+              <img src="assets/gallery/g12.jpg" alt="Tote bag class, Projek Anak Didik 2025" loading="lazy" decoding="async" width="900" height="675">
+            </a>
+            <figcaption>Tote bag class, Projek Anak Didik 2025</figcaption>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g13.jpg">
+              <img src="assets/gallery/g13.jpg" alt="Eco Heroes English class, 2026" loading="lazy" decoding="async" width="900" height="506">
+            </a>
+            <figcaption>Eco Heroes English class, 2026</figcaption>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g39.jpg">
+              <img src="assets/gallery/g39.jpg" alt="Charity program: Kebun School with Projek Anak Didik" loading="lazy" decoding="async" width="900" height="678">
+            </a>
+          </figure>
+        </div>
+      </div>
+      <div class="galgroup">
+        <h3 data-en="Exhibitions">Pameran</h3>
+        <div class="gal">
+          <figure>
+            <a class="gz" href="assets/gallery/g05.jpg">
+              <img src="assets/gallery/g05.jpg" alt="Earth Festival 2025" loading="lazy" decoding="async" width="674" height="900">
+            </a>
+            <figcaption>Earth Festival 2025</figcaption>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g15.jpg">
+              <img src="assets/gallery/g15.jpg" alt="Exhibition at Penang Miaohui Festival, 2026" loading="lazy" decoding="async" width="506" height="900">
+            </a>
+            <figcaption>Exhibition at Penang Miaohui Festival, 2026</figcaption>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g38.jpg">
+              <img src="assets/gallery/g38.jpg" alt="Exhibitions" loading="lazy" decoding="async" width="506" height="900">
+            </a>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g41.jpg">
+              <img src="assets/gallery/g41.jpg" alt="Earth Festival" loading="lazy" decoding="async" width="900" height="675">
+            </a>
+            <figcaption>Earth Festival</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="galgroup">
+        <h3 data-en="Talks">Ceramah</h3>
+        <div class="gal">
+          <figure>
+            <a class="gz" href="assets/gallery/g04.jpg">
+              <img src="assets/gallery/g04.jpg" alt="Talk at Infineon, Harnessing technology for low carbon future 2025, Kulim, Kedah" loading="lazy" decoding="async" width="900" height="675">
+            </a>
+            <figcaption>Talk at Infineon, Harnessing technology for low carbon future 2025, Kulim, Kedah</figcaption>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g06.jpg">
+              <img src="assets/gallery/g06.jpg" alt="Talk in Earth Festival 2025, Hin Bus Depot, Penang" loading="lazy" decoding="async" width="900" height="675">
+            </a>
+            <figcaption>Talk in Earth Festival 2025, Hin Bus Depot, Penang</figcaption>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g40.jpg">
+              <img src="assets/gallery/g40.jpg" alt="Earth Festival" loading="lazy" decoding="async" width="900" height="675">
+            </a>
+            <figcaption>Earth Festival</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="galgroup">
+        <h3 data-en="Seminars">Seminar</h3>
+        <div class="gal">
+          <figure>
+            <a class="gz" href="assets/gallery/g03.jpg">
+              <img src="assets/gallery/g03.jpg" alt="APPGM SDG, Impact on grassroots presentation, Organized by Yayasan MYSDG Academy 2025" loading="lazy" decoding="async" width="677" height="900">
+            </a>
+            <figcaption>APPGM SDG, Impact on grassroots presentation, Organized by Yayasan MYSDG Academy 2025</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="galgroup">
+        <h3 data-en="Visitors">Pelawat</h3>
+        <div class="gal">
+          <figure>
+            <a class="gz" href="assets/gallery/g07.jpg">
+              <img src="assets/gallery/g07.jpg" alt="Visit by Wataniah Rejimen 504, Bukit Keteri, Perlis" loading="lazy" decoding="async" width="900" height="678">
+            </a>
+            <figcaption>Visit by Wataniah Rejimen 504, Bukit Keteri, Perlis</figcaption>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g22.jpg">
+              <img src="assets/gallery/g22.jpg" alt="Visit by 30 members of Pesticide Action Network Asia Pacific (PANAP) from Laos, Vietnam, Philippines, Bangladesh, Pakistan, and Sabah, 2024" loading="lazy" decoding="async" width="900" height="678">
+            </a>
+            <figcaption>Visit by 30 members of Pesticide Action Network Asia Pacific (PANAP) from Laos, Vietnam, Philippines, Bangladesh, Pakistan, and Sabah, 2024</figcaption>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g23.jpg">
+              <img src="assets/gallery/g23.jpg" alt="Visit by Pondok Modern Darussalam, Changlun, Kedah" loading="lazy" decoding="async" width="900" height="675">
+            </a>
+            <figcaption>Visit by Pondok Modern Darussalam, Changlun, Kedah</figcaption>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g29.jpg">
+              <img src="assets/gallery/g29.jpg" alt="Puan Sri Normala Shamsudin, ex TV3 anchor and Majalah Nona Host" loading="lazy" decoding="async" width="900" height="676">
+            </a>
+            <figcaption>Puan Sri Normala Shamsudin, ex TV3 anchor and Majalah Nona Host</figcaption>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g32.jpg">
+              <img src="assets/gallery/g32.jpg" alt="Visitors" loading="lazy" decoding="async" width="900" height="675">
+            </a>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g33.jpg">
+              <img src="assets/gallery/g33.jpg" alt="Visitors" loading="lazy" decoding="async" width="900" height="675">
+            </a>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g34.jpg">
+              <img src="assets/gallery/g34.jpg" alt="Visitors" loading="lazy" decoding="async" width="675" height="900">
+            </a>
+          </figure>
+        </div>
+      </div>
+      <div class="galgroup">
+        <h3 data-en="Volunteers">Sukarelawan</h3>
+        <div class="gal">
+          <figure>
+            <a class="gz" href="assets/gallery/g25.jpg">
+              <img src="assets/gallery/g25.jpg" alt="Jay Kobe, Japan" loading="lazy" decoding="async" width="677" height="900">
+            </a>
+            <figcaption>Jay Kobe, Japan</figcaption>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g26.jpg">
+              <img src="assets/gallery/g26.jpg" alt="Huda, Singapore" loading="lazy" decoding="async" width="677" height="900">
+            </a>
+            <figcaption>Huda, Singapore</figcaption>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g27.jpg">
+              <img src="assets/gallery/g27.jpg" alt="Ola, Nigeria" loading="lazy" decoding="async" width="900" height="678">
+            </a>
+            <figcaption>Ola, Nigeria</figcaption>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g28.jpg">
+              <img src="assets/gallery/g28.jpg" alt="Amina, Spain" loading="lazy" decoding="async" width="900" height="506">
+            </a>
+            <figcaption>Amina, Spain</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="galgroup">
+        <h3 data-en="Media &amp; TV feature">Liputan media &amp; TV</h3>
+        <div class="gal">
+          <figure>
+            <a class="gz" href="assets/gallery/g02.jpg">
+              <img src="assets/gallery/g02.jpg" alt="Documentary shooting Nawaitu, RTM 2026" loading="lazy" decoding="async" width="900" height="675">
+            </a>
+            <figcaption>Documentary shooting Nawaitu, RTM 2026 <a class="galink" href="https://rtmklik.rtm.gov.my/play/program/nawaitu/nawaitus1ep5halalantoyyiban" target="_blank" rel="noopener" data-en="Watch the documentary">Tonton dokumentari</a></figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="galgroup">
+        <h3 data-en="Recognition">Pengiktirafan</h3>
+        <p class="galnote"><span class="tbc" data-en="to confirm">belum sah</span></p>
+        <div class="gal">
+          <figure>
+            <a class="gz" href="assets/gallery/g21.jpg">
+              <img src="assets/gallery/g21.jpg" alt="Shortlisted for the Perak Environmental Accelerator, Yayasan Hasanah 2023" loading="lazy" decoding="async" width="900" height="883">
+            </a>
+            <figcaption>Shortlisted for the Perak Environmental Accelerator, Yayasan Hasanah 2023</figcaption>
+          </figure>
+          <figure>
+            <a class="gz" href="assets/gallery/g31.jpg">
+              <img src="assets/gallery/g31.jpg" alt="Recognition" loading="lazy" decoding="async" width="900" height="883">
+            </a>
+          </figure>
+        </div>
+      </div>
   </div>
 </section>
 
@@ -884,11 +979,11 @@ html.js .reveal.in{opacity:1;transform:none}
         <details>
           <summary data-en="Full background">Latar belakang penuh</summary>
           <div class="full">
-            <p data-en="A son of Perlis, Dr. Hakimi served 34 years as a lecturer in Environmental Technology at Universiti Sains Malaysia (USM). He completed his bachelor's and master's degrees in Chemical Engineering in 1981 at the University of Manchester Institute of Science and Technology (UMIST), and earned his PhD from Universiti Kebangsaan Malaysia in 1994.">Seorang anak jati Perlis, Dr. Hakimi pernah berkhidmat selama 34 tahun sebagai pensyarah Teknologi Persekitaran di Universiti Sains Malaysia (USM). Beliau menamatkan pengajian ijazah sarjana muda sehingga sarjana dalam Kejuruteraan Kimia pada tahun 1981 di University of Manchester Institute of Science and Technology (UMIST) dan memperoleh PhD dari Universiti Kebangsaan Malaysia pada tahun 1994.</p>
+            <p data-en="Dr. Hakimi hails from Perlis and served 34 years as a lecturer in Environmental Technology at Universiti Sains Malaysia (USM). He completed his bachelor's and master's degrees in Chemical Engineering in 1981 at the University of Manchester Institute of Science and Technology (UMIST), and earned his PhD from Universiti Kebangsaan Malaysia in 1994.">Seorang anak jati Perlis, Dr. Hakimi pernah berkhidmat selama 34 tahun sebagai pensyarah Teknologi Persekitaran di Universiti Sains Malaysia (USM). Beliau menamatkan pengajian ijazah sarjana muda sehingga sarjana dalam Kejuruteraan Kimia pada tahun 1981 di University of Manchester Institute of Science and Technology (UMIST) dan memperoleh PhD dari Universiti Kebangsaan Malaysia pada tahun 1994.</p>
             <p data-en="Before retiring in 2019 he spent close to ten years researching integrated green technology through compost, vermicompost, BSFL and Azolla. Among his projects was Kompos to Kelulut (K2K), which ran from 2014 to 2019 through the Rooftop Garden and Green Technology Garden at Bukit TI, USM.">Sebelum bersara secara rasmi pada 2019, beliau telah menjalankan pelbagai kajian mengenai teknologi hijau bersepadu melalui kompos, vermikompos, BSFL dan Azolla hampir 10 tahun. Antara projek yang dijalankan beliau ialah projek Kompos to Kelulut (K2K) dari tahun 2014 hingga 2019 melalui projek Rooftop Garden dan Green Technology Garden di Bukit TI, USM.</p>
             <p data-en="Throughout that project the Ecoprocess Technology Research Group he led ran green technology courses with livestock keepers, farmers, communities, schools, institutions, universities and government agencies. More than 2,000 participants attended and benefited from these knowledge-transfer courses, learning to turn organic food waste into downstream products through compost, vermicompost, BSFL and Azolla.">Sepanjang projek tersebut, pasukan Ecoprocess Technology Research Group yang dipimpin oleh beliau telah menjalankan kursus teknologi hijau bersama penternak, petani, komuniti, sekolah-sekolah, institusi, universiti dan agensi kerajaan. Lebih dari 2000 peserta telah menghadiri dan mendapat manfaat dari kursus di bawah projek pemindahan ilmu, di mana peserta dapat mempelajari cara mengolah semula sisa makanan organik menjadi pelbagai produk hiliran dari kompos, vermikompos, BSFL dan Azolla.</p>
             <p data-en="Institutions that trained under K2K include the German Embassy, through the Go Green Kompos to Azolla project in Negeri Sembilan, and the Forest Research Institute Malaysia (FRIM), through a Train the Trainers programme. Participants received purpose-written modules and guidance throughout their training at Bukit TI, which served as a community training centre and living laboratory for students and the community at USM.">Antara institusi yang telah menghadiri kursus dan latihan di bawah projek K2K ialah Kedutaan Jerman melalui projek Go Green Kompos to Azolla di Negeri Sembilan, dan projek Train the Trainers kepada Forest Research Institute Malaysia (FRIM). Modul khas diberikan kepada peserta dan bimbingan diberikan sepanjang latihan di Bukit TI, yang menjadi pusat latihan komuniti dan makmal hidup atau living laboratory untuk pelajar dan komuniti di Universiti Sains Malaysia.</p>
-            <p data-en="After retiring he returned to his home village to build sustainable farming and livestock on his own land, extending his knowledge and experience for the good of the environment and the local community. At ETC he is the lead trainer in integrated sustainable farming and livestock, covering compost, vermicompost, BSFL, Azolla, sustainable rice and sustainable catfish. He also consults on ecosystem design and restoration, guiding farmers and livestock keepers who want to work sustainably in their own communities.">Setelah bersara, beliau pulang ke kampung halaman untuk membangunkan pertanian dan penternakan lestari melalui kebun beliau sendiri, bagi mengembangkan lagi ilmu dan pengalaman beliau demi kelestarian alam dan manfaat kepada komuniti setempat. Di ETC, Dr. Hakimi merupakan pelatih utama dalam pertanian dan penternakan lestari secara bersepadu, antaranya kompos, vermikompos, BSFL, Azolla, padi lestari dan ikan keli lestari. Beliau juga merupakan perunding dan pakar dalam rekabentuk dan pemulihan ekosistem, membimbing penternak atau petani yang berminat mengusahakan penternakan atau pertanian secara lestari di komuniti masing-masing.</p>
+            <p data-en="After retiring he returned to his home village to build sustainable farming and livestock on his own land, extending his knowledge and experience for the good of the environment and the local community. At ETC he is the lead trainer in integrated sustainable farming and livestock, covering compost, vermicompost, BSFL, Azolla, sustainable rice and chicken farming. He also consults on ecosystem design and restoration, guiding farmers and livestock keepers who want to work sustainably in their own communities.">Setelah bersara, beliau pulang ke kampung halaman untuk membangunkan pertanian dan penternakan lestari melalui kebun beliau sendiri, bagi mengembangkan lagi ilmu dan pengalaman beliau demi kelestarian alam dan manfaat kepada komuniti setempat. Di ETC, Dr. Hakimi merupakan pelatih utama dalam pertanian dan penternakan lestari secara bersepadu, antaranya kompos, vermikompos, BSFL, Azolla, padi lestari dan penternakan ayam. Beliau juga merupakan perunding dan pakar dalam rekabentuk dan pemulihan ekosistem, membimbing penternak atau petani yang berminat mengusahakan penternakan atau pertanian secara lestari di komuniti masing-masing.</p>
           </div>
         </details>
       </article>
@@ -896,12 +991,12 @@ html.js .reveal.in{opacity:1;transform:none}
         <img class="p2" src="assets/ismail.jpg" alt="Ismail Mahamad Hakimi" loading="lazy" width="900" height="1036">
         <h3>Ismail Mahamad Hakimi</h3>
         <p class="role" data-en="Manager &amp; Marketing">Pengurus &amp; Pemasaran</p>
-        <p data-en="Runs ETC's operations, sales and marketing. Trainer for biochar, sustainable catfish, vermicompost, BSFL and Azolla.">Menguruskan operasi, jualan dan pemasaran di ETC. Pelatih untuk biochar, ikan keli lestari, vermikompos, BSFL dan Azolla.</p>
+        <p data-en="Runs ETC's operations, sales and marketing. Trainer for biochar, chicken farming, vermicompost, BSFL and Azolla.">Menguruskan operasi, jualan dan pemasaran di ETC. Pelatih untuk biochar, penternakan ayam, vermikompos, BSFL dan Azolla.</p>
         <details>
           <summary data-en="Full background">Latar belakang penuh</summary>
           <div class="full">
             <p data-en="A graduate with a Diploma in Mechanical Engineering from UiTM and a bachelor's degree in Manufacturing Engineering from UniMAP, before completing a Master's in Mechanical Engineering at UTM in 2015.">Merupakan graduan Diploma dalam Kejuruteraan Mekanikal dari UiTM dan Ijazah Sarjana Muda Kejuruteraan Pembuatan dari UniMAP, sebelum melanjutkan pelajaran Sarjana Kejuruteraan Mekanikal dari UTM pada tahun 2015.</p>
-            <p data-en="He is responsible for management, sales and marketing at ETC. He is also a trainer in biochar, sustainable catfish farming, vermicompost, BSFL and Azolla.">Beliau bertanggungjawab ke atas pengurusan, jualan dan pemasaran di ETC. Beliau juga merupakan pelatih biochar, penternakan ikan keli lestari, vermikompos, BSFL dan Azolla.</p>
+            <p data-en="He is responsible for management, sales and marketing at ETC. He is also a trainer in biochar, chicken farming, vermicompost, BSFL and Azolla.">Beliau bertanggungjawab ke atas pengurusan, jualan dan pemasaran di ETC. Beliau juga merupakan pelatih biochar, penternakan ayam, vermikompos, BSFL dan Azolla.</p>
           </div>
         </details>
       </article>

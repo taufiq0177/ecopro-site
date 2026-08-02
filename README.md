@@ -81,6 +81,15 @@ attaches their own domain.
    absolute URLs or the WhatsApp link preview breaks.
 5. Confirm auto-renew is on at Namecheap. An expired domain takes the whole site down and
    frees the name for anyone else to register.
+6. Get ETC's answer on the four questions left open by their 2026-08-02 review, and clear the
+   one remaining `tbc` badge in the gallery:
+   - the name of the group holding `g21` and `g31`, currently guessed as `Recognition`;
+   - a caption for `g31`, for which only a position was given;
+   - `g38`, where "gambar bagi nampak muka" may be a request for a different photograph showing
+     faces rather than a caption;
+   - `g40`, where "Talks (sub title)" is ambiguous.
+7. Ask ETC directly whether any photograph should come down. Their 2026-08-02 review covered
+   all 41 and flagged none, but they never answered the question, and silence is not consent.
 
 ## When ETC sends the missing details
 
@@ -247,17 +256,61 @@ and instructed that all photos go up.** That is recorded here so the decision ha
 date rather than looking like an oversight. If ETC ever asks for one to come down, delete the
 file and its `<figure>` block; nothing else references them.
 
-### Captions
+### Captions and categories
 
-27 of the 41 carry ETC's own caption. The remaining 14 arrived with no caption and are published
-without one, rather than being captioned by inference. Do not guess at them: several are visually
-similar to a neighbouring event but "probably the same workshop" is exactly the sort of invented
-fact this repo forbids. Ask ETC and fill them in.
+27 of the 41 arrived with ETC's own caption; 14 arrived with none.
 
-Only three edits were made to ETC's caption text, all of them removing words aimed at Taufiq
+On **2026-08-02** Sakiinah reviewed the published gallery and replied with ten screenshots. In
+each one she had numbered the tiles 1, 2, 3 and so on, then typed the matching list in the message
+body. Every number decoded cleanly against the published order, so the whole batch is sourced, not
+inferred. She filed all 41 photographs into named categories, which is why the gallery is now
+twelve `.galgroup` sections rather than one flat grid.
+
+The category is the `<h3>`. A `<figcaption>` underneath only carries what is specific to that one
+photograph, so ten tiles correctly have no caption: their category already says everything ETC
+told us about them. An empty caption here is a decision, not an omission.
+
+Caption changes made in that pass, all in her words:
+
+- `g01` gained the full APPGM line.
+- `g02` the Nawaitu documentary year moved 2025 to 2026 and gained a link to the programme.
+- `g36`, `g37` captioned `Kg Ewa, Langkawi`.
+- `g40`, `g41` captioned `Earth Festival`, from her note that the bottom two were from it.
+
+One group has no name from ETC. She placed `g31` "next to the Yayasan Hasanah photo" but never
+said what to call that pair, so the heading reads `Pengiktirafan / Recognition` and carries a
+`.tbc` badge. **That badge is the only invented word in the gallery. Replace the heading with
+ETC's own once they answer, and delete the badge.**
+
+Earlier, three edits were made to ETC's caption text, all of them removing words aimed at Taufiq
 rather than at a reader: `(only if you allow)` was dropped from the padiponic caption, and the two
 photos captioned `And this already has permission` and `Else use this instead` are published with
 no caption. One photograph sent in the same batch was a Namecheap screenshot and is not included.
+
+### Catfish
+
+In the same 2026-08-02 reply: "Catfish xyah la, we haven't been rearing it for quite sometime.
+Boleh replace with chicken farming." Catfish was therefore swapped for chicken farming everywhere
+the page describes what ETC **currently** teaches: the meta description, the Fields taught list,
+and both trainer biographies.
+
+The `#bengkel` entry `Bengkel Penternakan Ikan Keli Lestari / Sustainable Catfish Farming Workshop`
+was deliberately left alone. That section is a record of workshops that actually ran, with a named
+partner. Rewriting it would turn a true record into a false one.
+
+### The cycle diagram
+
+ETC extended the curriculum loop from six steps to eight: step 06 became integrated duck and
+organic rice, and Biochar and Urban Rice Farming were added as 07 and 08.
+
+The ring is not a layout, it is eight hand-placed coordinates. Each node sits on a circle of
+radius 36% at 45 degree intervals starting at the top, and the SVG chevrons sit halfway between
+them at 22.5, 67.5, 112.5 and so on. **If a step is ever added or removed, both the
+`.cycle-list li:nth-child(n)` positions and the chevron rotations have to be recalculated.**
+
+The ring breakpoint moved from 860px to 1180px and the circle widened to 1000px. Step 07 carries a
+full paragraph rather than one line, and at the old size it overlapped steps 06 and 08. Below the
+breakpoint the stacked list takes any number of steps at any length.
 
 ### Clicking a photo
 
