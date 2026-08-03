@@ -213,8 +213,28 @@ Namecheap and keeps renewing there; only the DNS answers move. Worth saying plai
 because the two get confused and the 60 day lock makes a real transfer impossible right now
 anyway.
 
-Deploying is a drag and drop of this folder into Cloudflare Pages. No git, no build step, no
-command line. Whoever holds the ETC account can do it.
+Deploying is a drag and drop into Cloudflare Pages. No git, no build step, no command line.
+Whoever holds the ETC account can do it.
+
+**Do not hand over this working directory.** It carries `drafts/` and `source/`, which hold
+internal notes about the client and the original full size photographs. Both are gitignored, so
+they are invisible on GitHub and very visible inside a zip. Run
+
+```
+python3 tools/build-launch-bundle.py
+```
+
+which writes `dist/` and `kebunabi-site.zip` containing only `index.html` and `assets/`. It also
+performs the three launch edits so nobody hand edits HTML on the day: the `noindex` tag goes, the
+draft banner goes, and the Open Graph tags repoint to `https://kebunabi.com/`. Every one of those
+is asserted, so the script fails loudly rather than shipping a half-edited page. `dist/` and the
+zip are gitignored; rebuild rather than commit them.
+
+`tools/handover-instructions.html` renders to *Kebun Abi - putting the website online.pdf* with
+`weasyprint`. It is written for a non-technical reader: Cloudflare signup, drag and drop deploy,
+the Namecheap nameserver change, and the checks afterwards. It says in as many words that
+changing nameservers is not selling or moving the domain, because that is the sentence that
+frightens owners into stopping halfway.
 
 Once the Cloudflare copy is live and the domain resolves, do **not** delete this repository
 straight away. The preview link has already been sent to ETC, so it may end up pasted into a

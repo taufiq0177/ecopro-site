@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kebun Abi website - putting it online</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 16mm; }
+  body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 10.5pt; line-height: 1.55; color: #1b1d18; }
+  h1 { font-size: 19pt; margin: 0 0 2mm; }
+  .sub { color: #5a5f52; margin: 0 0 8mm; font-size: 10pt; }
+  h2 { font-size: 12.5pt; margin: 8mm 0 3mm; padding-bottom: 1.5mm;
+       border-bottom: 1.5pt solid #8EA822; page-break-after: avoid; }
+  h2 .num { display: inline-block; min-width: 9mm; color: #8EA822; }
+  ol { margin: 0 0 0 6mm; padding: 0; }
+  li { margin: 0 0 2.4mm; }
+  p { margin: 0 0 3mm; }
+  .note { background: #f4f5ef; border-left: 3pt solid #A8552F; padding: 3mm 4mm; margin: 4mm 0;
+          font-size: 9.8pt; page-break-inside: avoid; }
+  .note b { color: #A8552F; }
+  .ok { border-left-color: #8EA822; }
+  .ok b { color: #5e7016; }
+  code { background: #ecede6; padding: 0.4mm 1.2mm; font-family: "DejaVu Sans Mono", monospace; font-size: 9.3pt; }
+  .foot { margin-top: 10mm; padding-top: 3mm; border-top: 0.5pt solid #c9cbc0;
+          color: #5a5f52; font-size: 9pt; }
+  .tick { list-style: none; margin-left: 0; }
+  .tick li:before { content: "\25A1\00a0\00a0"; color: #8EA822; }
+</style>
+</head>
+<body>
+
+<h1>Putting the Kebun Abi website online</h1>
+<p class="sub">Ecopro Training Centre &middot; everything below is free and takes about 30 minutes</p>
+
+<p>The website is finished and sitting in a folder called <code>kebunabi-site</code>. These steps
+put it on the internet at <b>kebunabi.com</b>, under accounts that belong to Ecopro. Nobody else
+needs to hold the keys afterwards.</p>
+
+<div class="note">
+  <b>Do this on a laptop or desktop, not a phone.</b> Step 2 needs you to drag a folder, which
+  phones cannot do. You will need the Namecheap login you used to buy the domain.
+</div>
+
+<h2><span class="num">1</span> Make a free Cloudflare account</h2>
+<ol>
+  <li>Go to <code>dash.cloudflare.com/sign-up</code></li>
+  <li>Enter an Ecopro email address and pick a password. Use an address more than one person can
+      reach, not a personal one.</li>
+  <li>Open the confirmation email Cloudflare sends and click the link inside.</li>
+  <li>If it offers you a paid plan, choose the <b>Free</b> plan. Nothing here costs money.</li>
+</ol>
+
+<h2><span class="num">2</span> Put the website online</h2>
+<ol>
+  <li>Sign in to Cloudflare. In the menu on the left, click <b>Compute (Workers)</b>, then
+      <b>Workers &amp; Pages</b>.</li>
+  <li>Click <b>Create</b>, then the <b>Pages</b> tab, then <b>Upload assets</b>.</li>
+  <li>Give it the name <code>kebunabi</code> and click <b>Create project</b>.</li>
+  <li>Drag the whole <code>kebunabi-site</code> folder into the upload box. Wait for the
+      photographs to finish uploading. There are 41 of them, so give it a minute.</li>
+  <li>Click <b>Deploy site</b>.</li>
+  <li>Cloudflare gives you an address ending in <code>.pages.dev</code>. Open it. The website
+      should appear. <b>Check it before going on.</b></li>
+</ol>
+
+<div class="note ok">
+  <b>The site is live at this point</b>, just at an ugly address. Everything after this is only
+  about putting your own name on it.
+</div>
+
+<h2><span class="num">3</span> Add your domain to Cloudflare</h2>
+<ol>
+  <li>Click <b>Account Home</b> at the top, then <b>Add a domain</b>.</li>
+  <li>Type <code>kebunabi.com</code> and continue. Choose the <b>Free</b> plan again.</li>
+  <li>Cloudflare shows you <b>two nameservers</b>. They look like
+      <code>ana.ns.cloudflare.com</code>. Leave this page open, you need them in the next step.</li>
+</ol>
+
+<h2><span class="num">4</span> Point the domain at it, in Namecheap</h2>
+<ol>
+  <li>In a new tab, sign in at <code>namecheap.com</code>.</li>
+  <li>Click <b>Domain List</b>, find <b>kebunabi.com</b>, click <b>Manage</b>.</li>
+  <li>Find the <b>Nameservers</b> box. Change it from <b>Namecheap BasicDNS</b> to
+      <b>Custom DNS</b>.</li>
+  <li>Paste in the two addresses from Cloudflare, one per line. Click the green tick to save.</li>
+</ol>
+
+<div class="note">
+  <b>This is not selling or moving your domain.</b> kebunabi.com stays registered with Namecheap
+  and keeps renewing there, in your name. You are only telling the internet which computer answers
+  for it. Nothing about your ownership changes.
+</div>
+
+<h2><span class="num">5</span> Join the two together</h2>
+<ol>
+  <li>Back in Cloudflare, open <b>Workers &amp; Pages</b> and click your <b>kebunabi</b> project.</li>
+  <li>Open the <b>Custom domains</b> tab, click <b>Set up a custom domain</b>.</li>
+  <li>Type <code>kebunabi.com</code> and confirm.</li>
+  <li>Repeat for <code>www.kebunabi.com</code> so both addresses work.</li>
+</ol>
+
+<p>The change can take anywhere from a few minutes to a few hours to reach everyone. Cloudflare
+emails you when your domain is active. After that, <code>https://kebunabi.com</code> shows the
+website, with the padlock, for everybody.</p>
+
+<h2><span class="num">6</span> Once it is working</h2>
+<ol class="tick">
+  <li>Open <b>https://kebunabi.com</b> on your own phone, on mobile data rather than wifi.</li>
+  <li>Send the link to yourself on WhatsApp and check the preview picture appears.</li>
+  <li>Try the <b>Borang tempahan</b> button and check the booking form opens.</li>
+  <li>Put the address in your Facebook and Instagram profiles.</li>
+  <li>In Namecheap, check <b>auto-renew is on</b> for kebunabi.com. If the domain ever expires the
+      whole site disappears and anyone in the world can register the name.</li>
+</ol>
+
+<h2><span class="num">7</span> Changing the website later</h2>
+<p>To swap a photograph or fix a word, someone edits the folder and repeats step 2, choosing
+<b>Create new deployment</b> instead of a new project. Cloudflare keeps every past version, so a
+bad change can be rolled back with one click.</p>
+
+<div class="note">
+  <b>Keep the folder.</b> <code>kebunabi-site</code> is the website. If it is lost, the site keeps
+  running but nobody can change it. Keep a copy in Google Drive or on a memory stick.
+</div>
+
+<p class="foot">
+  Prepared for Ecopro Training Centre, 3 August 2026. The website, the domain and the booking form
+  all sit under Ecopro's own accounts. Nothing on this page requires anyone outside Ecopro.
+</p>
+
+</body>
+</html>
