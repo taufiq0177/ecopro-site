@@ -87,11 +87,14 @@ needs to hold the keys afterwards.</p>
 <h2><span class="num">4</span> Point the domain at it, in Namecheap</h2>
 <ol>
   <li>In a new tab, sign in at <code>namecheap.com</code>.</li>
-  <li>Click <b>Domain List</b>, find <b>kebunabi.com</b>, click <b>Manage</b>, then open the
-      <b>Advanced DNS</b> tab.</li>
-  <li><b>Delete</b> the two records that point at Namecheap's holding page. They are the
-      <b>A Record</b> with host <code>@</code>, and the <b>CNAME Record</b> with host
-      <code>www</code> whose value mentions <code>parkingpage</code>. Use the bin icon on the
+  <li>Click <b>Domain List</b>, find <b>kebunabi.com</b>, click <b>Manage</b>.</li>
+  <li>On the <b>Domain</b> tab, scroll to <b>Redirect Domain</b>. There is one row sending
+      kebunabi.com to <code>http://www.kebunabi.com/</code>. Click <b>Remove</b> on it, then save.
+      <b>Do this first.</b> While that redirect exists Namecheap keeps putting the holding-page
+      rows back, and the records you add in the next steps will not stick.</li>
+  <li>Now open the <b>Advanced DNS</b> tab. <b>Delete</b> the two records that point at the
+      holding page: the <b>A Record</b> with host <code>@</code>, and the <b>CNAME Record</b> with
+      host <code>www</code> whose value mentions <code>parkingpage</code>. Use the bin icon on the
       right of each row.</li>
   <li>Click <b>Add New Record</b>. Choose <b>ALIAS Record</b>, host <code>@</code>, value
       <code>kebunabi.pages.dev</code>.</li>

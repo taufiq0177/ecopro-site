@@ -215,7 +215,39 @@ domain uses Namecheap's own DNS; the forwarding is implemented as `eforward1-5.r
 MX records plus an SPF `include:spf.efwd.registrar-servers.com`, and all of it disappears the
 moment the nameservers point elsewhere. Nothing bounces, nothing warns, mail just stops.
 
-Verified live on 2026-08-03:
+### Registrar account state, read 2026-08-03
+
+Read directly from the Namecheap panel, account `kebunabi`, "Ecopro Hakimi":
+
+| Thing | State |
+|---|---|
+| Registrant email | `ecopronetwork@gmail.com`, the same account that owns the booking form |
+| Contact verification | **PENDING, 7 days left.** Deadline approx **2026-08-10** |
+| Auto-renew | On |
+| Domain privacy | On |
+| Two factor auth | **Off** |
+| Nameservers | Namecheap BasicDNS |
+| Email redirect | **None defined.** `info@kebunabi.com` forwards nowhere |
+| URL redirect | `kebunabi.com` to `http://www.kebunabi.com/`, still active |
+
+**The contact verification outranks everything else in this file.** ICANN requires the registrant
+email on a new registration to be verified within 15 days or the registrar must suspend the
+domain. Suspended means it stops resolving: no website, no mail, until someone clicks the link.
+Only ETC can clear it, because the mail goes to their Gmail. Do not build a launch on top of a
+domain that may switch off next week.
+
+**The URL redirect has to go before the DNS work.** It is what generates the holding-page `A @`
+and `CNAME www` rows. Delete the rows while the redirect still exists and Namecheap recreates
+them, so the Cloudflare records never take.
+
+**Correction to an earlier claim in this file.** The email forwarding was described as live on the
+strength of the `eforward` MX records resolving. Those ship with BasicDNS by default. The panel
+shows no forwarder defined, so `info@kebunabi.com` has never received anything. Nothing on the
+site is broken by this: the contact section publishes `ecopronetwork@gmail.com`, not `info@`.
+The instruction not to move the nameservers still stands, because ETC will want that forwarder
+one day and moving them removes the only records that can carry it.
+
+Verified live in DNS on 2026-08-03:
 
 ```
 NS   dns1.registrar-servers.com, dns2.registrar-servers.com
