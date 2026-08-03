@@ -83,9 +83,14 @@ attaches their own domain.
    frees the name for anyone else to register.
 6. Confirm the heading on the last gallery group. ETC answered on 2026-08-03: the pair is from
    an Environmental Accelerator competition they entered and did not win. They suggested
-   `Competition` but said "leave it empty first until I have a better word", so that heading is
-   in place and still carries the `tbc` badge. **When they settle on a word, replace the
-   heading and delete the badge.** `g31` stays uncaptioned at their request.
+   `Competition` themselves but added "leave it empty first until I have a better word", so
+   swap the heading if they come back with one. `g31` stays uncaptioned at their request.
+
+   It briefly carried a `tbc` badge. That badge exists to stop *our* guess passing as ETC's
+   word, and once they supplied `Competition` there was nothing left to flag. A visible
+   "to confirm" tag on the one heading ETC actually chose reads as an unfinished site to every
+   visitor, to buy an internal reminder that belongs in this list instead. **Do not tag a
+   heading that came from ETC.**
 
 ## When ETC sends the missing details
 
