@@ -207,13 +207,44 @@ developer account they will never open again, and the volunteer who built it sta
 permanent unpaid webmaster. That is the failure mode this project is specifically trying to
 avoid.
 
-### Do not move the nameservers
+### The nameservers did move, and why the earlier advice was reversed
 
-The obvious way to connect the domain is to switch Namecheap to Cloudflare's nameservers. **That
-would silently kill `info@kebunabi.com`.** Namecheap's free email forwarding only runs while the
-domain uses Namecheap's own DNS; the forwarding is implemented as `eforward1-5.registrar-servers.com`
-MX records plus an SPF `include:spf.efwd.registrar-servers.com`, and all of it disappears the
-moment the nameservers point elsewhere. Nothing bounces, nothing warns, mail just stops.
+An earlier version of this file said in bold: do not move the nameservers, because Namecheap's free
+email forwarding only runs while the domain uses Namecheap's own DNS. That warning was accurate.
+It was overruled on 2026-08-03 because keeping the domain on Namecheap made the apex impossible.
+
+**The blocking fact.** Cloudflare Pages verifies ownership of a custom domain by looking for a
+`CNAME` pointing at `<project>.pages.dev`. DNS forbids a CNAME at the root of a zone, which is why
+Namecheap offers an `ALIAS` record instead. But Namecheap resolves `ALIAS` on its own nameservers
+and hands out flattened `A` records, so an outside observer never sees a CNAME. Cloudflare's check
+therefore fails permanently with:
+
+```
+verification_data: { status: "pending", error_message: "CNAME record not set" }
+```
+
+This was verified twice: once on the first attempt, and again after deleting and re-adding the
+custom domain with the ALIAS already live and resolving to Cloudflare's own IPs. `www` validated
+in under two minutes by comparison, because `www` is a genuine CNAME. It is not a timing problem
+and no amount of waiting fixes it.
+
+So the choice was between a working apex and Namecheap's email forwarding. The apex won, because
+`kebunabi.com` is the address that goes on signage, in Instagram bios and in WhatsApp messages,
+and because the forwarder was under two hours old and had never carried a real message. The site
+publishes `ecopronetwork@gmail.com` as the contact address, not `info@`, so nothing a visitor can
+see depended on it.
+
+**The cost, stated plainly.** The moment the nameservers changed, Namecheap greyed out both
+REDIRECT DOMAIN and REDIRECT EMAIL with "To perform this function from your account, you must
+first change your nameservers to Namecheap default." `info@kebunabi.com` stopped forwarding at
+that instant. The `eforward` MX records and the SPF TXT were copied into the Cloudflare zone
+before the switch, so the DNS still points at Namecheap's mail servers, but Namecheap will no
+longer honour the forwarding rule behind them. **Cloudflare Email Routing has to replace it**, and
+that needs a verification click in `ecopronetwork@gmail.com` before it will deliver anything.
+
+**Rollback.** Set the nameservers at Namecheap back to `dns1.registrar-servers.com` and
+`dns2.registrar-servers.com`. The BasicDNS records are still on file there and the email forwarder
+reappears. The apex goes back to being impossible.
 
 ### Registrar account state, as left on 2026-08-03
 
@@ -226,65 +257,57 @@ Namecheap account `kebunabi`, "Ecopro Hakimi". The panel was read first, then ch
 | Auto-renew | On | no |
 | Domain privacy | On | no |
 | Two factor auth | **Off. Still outstanding** | no |
-| Nameservers | Namecheap BasicDNS | no, deliberately |
-| Email redirect | `info@` to `ecopronetwork@gmail.com` | **added** |
+| Nameservers | `anirban.ns.cloudflare.com`, `elsa.ns.cloudflare.com` | **changed from Namecheap BasicDNS** |
+| Email redirect | `info@` to `ecopronetwork@gmail.com`, then **disabled by the nameserver move** | added, then lost |
 | Parking page | Off | **turned off** |
-| URL redirect | None | removed by ETC |
-| Host records | Empty | **holding-page `CNAME www` deleted** |
+| URL redirect | None, and no longer offered | removed by ETC |
+| Host records | Namecheap's are now bypassed | ALIAS + CNAME added, then superseded |
 
 The parking page setting had to go off as well as the record being deleted. Deleting the record
-alone leaves Namecheap free to recreate it, and then the Cloudflare records never take.
+alone leaves Namecheap free to recreate it.
 
 **Correction to an earlier claim in this file.** The email forwarding was once described here as
 live on the strength of the `eforward` MX records resolving. Those ship with BasicDNS by default,
 so they proved the plumbing existed, not that anything was connected to it. The panel confirmed no
-forwarder was defined. There is one now.
+forwarder was defined. One was added on 2026-08-03 and then disabled hours later by the nameserver
+move described above.
 
-Verified live in DNS after the changes, 2026-08-03:
+### Cloudflare account and zone, created 2026-08-03
+
+Account `0daa6f56663b42b9a83a75a06968515f`, "Ecopronetwork@gmail.com's Account", created by Taufiq
+using ETC's own address so ETC owns it. Free plan. Zone `c49f7e95916d6132c0d95d2dfef9cac7`.
+
+Account creation is gated on an email verification click that no amount of dashboard fiddling can
+bypass. Until it is done Cloudflare redirects every create route to `/pages/verify-email` and the
+API refuses with `403 code 8000077, "Your user email must been verified"` (their spelling). The
+dashboard modal has no dismiss control. Worth knowing before assuming a stale screen.
+
+Records placed in the zone by hand, because Cloudflare imported nothing when the zone was added:
 
 ```
-NS   dns1.registrar-servers.com, dns2.registrar-servers.com   unchanged
-MX   10 eforward1/2/3, 15 eforward4, 20 eforward5 .registrar-servers.com   intact
-TXT  v=spf1 include:spf.efwd.registrar-servers.com ~all       intact
-A    @    (none)
-CNAME www (none)
+CNAME  kebunabi.com      -> kebunabi.pages.dev   proxied
+CNAME  www.kebunabi.com  -> kebunabi.pages.dev   proxied
+MX     kebunabi.com      -> eforward1/2/3 (10), eforward4 (15), eforward5 (20)
+TXT    kebunabi.com      -> v=spf1 include:spf.efwd.registrar-servers.com ~all
 ```
 
-`kebunabi.com` therefore resolves to nothing at all at the time of writing. That is the correct
-intermediate state, not a fault: the holding page is gone and the real records are not in yet.
+The apex `CNAME` is legal here only because Cloudflare flattens CNAMEs at the zone root. That
+flattening is the entire reason the nameservers had to move.
 
-### Cloudflare account, created 2026-08-03
-
-Account `0daa6f56663b42b9a83a75a06968515f`, named "Ecopronetwork@gmail.com's Account". Created by
-Taufiq using ETC's own address, so ETC owns it. Free plan.
-
-**It is blocked on email verification.** Cloudflare puts a modal over the whole dashboard reading
-"To verify your account, click the link in the email", with no dismiss control, and refuses every
-create action until the link in `ecopronetwork@gmail.com` is clicked. No Pages project can exist
-before that happens. `kebunabi.pages.dev` was checked and is unclaimed.
+The MX and SPF rows are carried over so that DNS keeps pointing at the same mail servers, but see
+the warning above: Namecheap will not honour the forwarding rule now that it is not authoritative.
+Those rows are a placeholder until Cloudflare Email Routing replaces them.
 
 ### No wildcard DNS record
 
 Considered and rejected. A `*` record would send every possible subdomain to Cloudflare, which
 holds no certificate for names that are not registered as custom domains on the Pages project.
 A visitor typing `shop.kebunabi.com` would get a browser security warning rather than a clean
-"server not found", which reads as broken rather than absent. Wildcard custom domains on Pages
-need the zone moved onto Cloudflare DNS, which is exactly what the section above forbids.
-Explicit `@` plus `www` is what Cloudflare validates and it covers the entire intent.
+"server not found", which reads as broken rather than absent. Explicit `@` plus `www` is what
+Cloudflare validates and it covers the entire intent.
 
 Separately, do not use Namecheap's **ADD WILDCARD REDIRECT** control. It is a URL redirect, not a
-DNS record, and it would recreate the holding-page rows that were just cleared.
-
-So the domain stays on Namecheap BasicDNS, and Cloudflare Pages is attached from the outside:
-delete the two holding-page rows, add `ALIAS @ -> kebunabi.pages.dev` and
-`CNAME www -> kebunabi.pages.dev`, leave the MX and SPF rows untouched. Cloudflare Pages supports
-custom domains whose DNS lives elsewhere and issues the certificate on its own. The apex needs
-`ALIAS` rather than `CNAME` because DNS forbids a CNAME at the root; Namecheap BasicDNS provides
-`ALIAS` for exactly this.
-
-An earlier draft of the handover PDF told ETC to switch nameservers. That instruction was wrong
-and is corrected. **If anyone ever reintroduces it, they take the farm's email address down with
-it.**
+DNS record, and Namecheap no longer offers it now that the nameservers have moved.
 
 None of this is a transfer. The domain stays registered at Namecheap and keeps renewing there;
 only the answer for the website moves. Worth saying plainly to ETC, because the two get confused
