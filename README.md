@@ -215,47 +215,65 @@ domain uses Namecheap's own DNS; the forwarding is implemented as `eforward1-5.r
 MX records plus an SPF `include:spf.efwd.registrar-servers.com`, and all of it disappears the
 moment the nameservers point elsewhere. Nothing bounces, nothing warns, mail just stops.
 
-### Registrar account state, read 2026-08-03
+### Registrar account state, as left on 2026-08-03
 
-Read directly from the Namecheap panel, account `kebunabi`, "Ecopro Hakimi":
+Namecheap account `kebunabi`, "Ecopro Hakimi". The panel was read first, then changed.
 
-| Thing | State |
-|---|---|
-| Registrant email | `ecopronetwork@gmail.com`, the same account that owns the booking form |
-| Contact verification | **PENDING, 7 days left.** Deadline approx **2026-08-10** |
-| Auto-renew | On |
-| Domain privacy | On |
-| Two factor auth | **Off** |
-| Nameservers | Namecheap BasicDNS |
-| Email redirect | **None defined.** `info@kebunabi.com` forwards nowhere |
-| URL redirect | `kebunabi.com` to `http://www.kebunabi.com/`, still active |
+| Thing | State | Changed by this work |
+|---|---|---|
+| Registrant email | `ecopronetwork@gmail.com`, the same account that owns the booking form | no |
+| Contact verification | **Cleared.** Was pending with 7 days left | ETC cleared it |
+| Auto-renew | On | no |
+| Domain privacy | On | no |
+| Two factor auth | **Off. Still outstanding** | no |
+| Nameservers | Namecheap BasicDNS | no, deliberately |
+| Email redirect | `info@` to `ecopronetwork@gmail.com` | **added** |
+| Parking page | Off | **turned off** |
+| URL redirect | None | removed by ETC |
+| Host records | Empty | **holding-page `CNAME www` deleted** |
 
-**The contact verification outranks everything else in this file.** ICANN requires the registrant
-email on a new registration to be verified within 15 days or the registrar must suspend the
-domain. Suspended means it stops resolving: no website, no mail, until someone clicks the link.
-Only ETC can clear it, because the mail goes to their Gmail. Do not build a launch on top of a
-domain that may switch off next week.
+The parking page setting had to go off as well as the record being deleted. Deleting the record
+alone leaves Namecheap free to recreate it, and then the Cloudflare records never take.
 
-**The URL redirect has to go before the DNS work.** It is what generates the holding-page `A @`
-and `CNAME www` rows. Delete the rows while the redirect still exists and Namecheap recreates
-them, so the Cloudflare records never take.
+**Correction to an earlier claim in this file.** The email forwarding was once described here as
+live on the strength of the `eforward` MX records resolving. Those ship with BasicDNS by default,
+so they proved the plumbing existed, not that anything was connected to it. The panel confirmed no
+forwarder was defined. There is one now.
 
-**Correction to an earlier claim in this file.** The email forwarding was described as live on the
-strength of the `eforward` MX records resolving. Those ship with BasicDNS by default. The panel
-shows no forwarder defined, so `info@kebunabi.com` has never received anything. Nothing on the
-site is broken by this: the contact section publishes `ecopronetwork@gmail.com`, not `info@`.
-The instruction not to move the nameservers still stands, because ETC will want that forwarder
-one day and moving them removes the only records that can carry it.
-
-Verified live in DNS on 2026-08-03:
+Verified live in DNS after the changes, 2026-08-03:
 
 ```
-NS   dns1.registrar-servers.com, dns2.registrar-servers.com
-MX   10 eforward1/2/3, 15 eforward4, 20 eforward5 .registrar-servers.com
-TXT  v=spf1 include:spf.efwd.registrar-servers.com ~all
-A    @   192.64.119.215            <- Namecheap holding page
-CNAME www parkingpage.namecheap.com <- Namecheap holding page
+NS   dns1.registrar-servers.com, dns2.registrar-servers.com   unchanged
+MX   10 eforward1/2/3, 15 eforward4, 20 eforward5 .registrar-servers.com   intact
+TXT  v=spf1 include:spf.efwd.registrar-servers.com ~all       intact
+A    @    (none)
+CNAME www (none)
 ```
+
+`kebunabi.com` therefore resolves to nothing at all at the time of writing. That is the correct
+intermediate state, not a fault: the holding page is gone and the real records are not in yet.
+
+### Cloudflare account, created 2026-08-03
+
+Account `0daa6f56663b42b9a83a75a06968515f`, named "Ecopronetwork@gmail.com's Account". Created by
+Taufiq using ETC's own address, so ETC owns it. Free plan.
+
+**It is blocked on email verification.** Cloudflare puts a modal over the whole dashboard reading
+"To verify your account, click the link in the email", with no dismiss control, and refuses every
+create action until the link in `ecopronetwork@gmail.com` is clicked. No Pages project can exist
+before that happens. `kebunabi.pages.dev` was checked and is unclaimed.
+
+### No wildcard DNS record
+
+Considered and rejected. A `*` record would send every possible subdomain to Cloudflare, which
+holds no certificate for names that are not registered as custom domains on the Pages project.
+A visitor typing `shop.kebunabi.com` would get a browser security warning rather than a clean
+"server not found", which reads as broken rather than absent. Wildcard custom domains on Pages
+need the zone moved onto Cloudflare DNS, which is exactly what the section above forbids.
+Explicit `@` plus `www` is what Cloudflare validates and it covers the entire intent.
+
+Separately, do not use Namecheap's **ADD WILDCARD REDIRECT** control. It is a URL redirect, not a
+DNS record, and it would recreate the holding-page rows that were just cleared.
 
 So the domain stays on Namecheap BasicDNS, and Cloudflare Pages is attached from the outside:
 delete the two holding-page rows, add `ALIAS @ -> kebunabi.pages.dev` and
