@@ -325,6 +325,9 @@ html.js .cycle.drawn .chev{transition:opacity .5s ease 1.5s;opacity:.75}
 .dl dd a{text-decoration:none;border-bottom:1px solid rgba(180,206,58,.5)}
 .dl dd a:hover{border-bottom-color:var(--leaf-lift)}
 .dl dd .sub{display:block;margin-top:.5rem;font-size:.86rem;line-height:1.5;color:var(--husk-dim)}
+/* inline-block, not block: it inherits the underline from .dl dd a, and a full
+   width block would drag that border right across the column. */
+.dl dd .maplink{display:inline-block;margin-top:.6rem;font-size:.86rem;color:var(--leaf-lift)}
 .tbc{
   display:inline-block;font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;
   text-transform:uppercase;background:var(--clay);color:#fff;padding:.16rem .48rem;margin-left:.45rem;
@@ -1050,7 +1053,7 @@ html.js .reveal.in{opacity:1;transform:none}
     <div class="cbox">
       <dl class="dl">
         <dt data-en="Address">Alamat</dt>
-        <dd>Lot 8111, Lorong Ikat Setia,<br>Jalan Kurong Batang, KM 6,<br>Kampung Nesam, 01000 Kangar, Perlis</dd>
+        <dd>Lot 8111, Lorong Ikat Setia,<br>Jalan Kurong Batang, KM 6,<br>Kampung Nesam, 01000 Kangar, Perlis<a class="maplink" href="https://maps.app.goo.gl/UwsfwPseYTQPK11X9" target="_blank" rel="noopener" data-en="View on Google Maps">Lihat di Google Maps</a></dd>
 
         <dt>WhatsApp</dt>
         <dd><a href="https://wa.me/60124455915" target="_blank" rel="noopener">+60 12-445 5915</a></dd>
