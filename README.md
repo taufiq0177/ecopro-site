@@ -63,6 +63,19 @@ python3 -m http.server 8899
 # open http://127.0.0.1:8899/
 ```
 
+## Live
+
+**https://kebunabi.com** and **https://www.kebunabi.com**, both serving, both on a Google Trust
+Services certificate issued 2026-08-03. Plain `http` 301s to `https`. Verified after launch: all
+42 gallery photographs, both portraits and `og-card.jpg` return 200 on the apex; the page carries
+no `noindex`, no draft banner and no GitHub Pages URLs.
+
+Hosting is Cloudflare Pages project `kebunabi` in ETC's own Cloudflare account, deployed by direct
+upload of `kebunabi-site.zip`. DNS is the Cloudflare zone for kebunabi.com in the same account.
+The domain remains registered at Namecheap.
+
+**Outstanding:** `info@kebunabi.com` forwards nowhere. See the nameserver section below.
+
 ## Current preview
 
 <https://taufiq0177.github.io/ecopro-site/> - temporary, hosted from this repo via GitHub
@@ -293,6 +306,27 @@ TXT    kebunabi.com      -> v=spf1 include:spf.efwd.registrar-servers.com ~all
 
 The apex `CNAME` is legal here only because Cloudflare flattens CNAMEs at the zone root. That
 flattening is the entire reason the nameservers had to move.
+
+**The trap that cost 45 minutes: a zone added through the API never provisions.** Creating the
+zone with `POST /zones` returns 200 and a pair of assigned nameservers, and you can add DNS records
+to it happily. But it sits at `status: "initializing"`, `meta.step: 1`, `activated_on: null`, and
+**Cloudflare's nameservers answer `REFUSED` for it**. Once the registrar delegation has moved, that
+means the domain resolves nowhere at all: validating resolvers return `SERVFAIL`. It looks
+identical to ordinary propagation lag and it never clears, because Cloudflare is waiting on the
+dashboard onboarding nobody completed. `PUT /zones/{id}/activation_check` refuses with
+`81163, "The zone status prevents the operation"`.
+
+The cure is to walk the onboarding in the dashboard at `/{account}/{zone}`, which redirects to
+`/select-plan`. Choose **Free**, then **Continue to activation**, then **I updated my nameservers**.
+The zone flips to `status: "pending"`, `meta.step: 2`, and starts answering DNS immediately.
+Pending is enough; it does not need to reach `active` to serve.
+
+Beware: on the `/select-plan` screen a bare button reading `free` opens the paid **upgrade**
+comparison modal, where Free is already marked *Current*. That is the wrong control. The one you
+want is the `Select plan` button inside the Free card.
+
+**Order matters.** Complete the zone onboarding *before* changing the nameservers at the registrar.
+Doing it in the other order, as happened here, takes the domain down for the gap.
 
 The MX and SPF rows are carried over so that DNS keeps pointing at the same mail servers, but see
 the warning above: Namecheap will not honour the forwarding rule now that it is not authoritative.
