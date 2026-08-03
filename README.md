@@ -81,15 +81,11 @@ attaches their own domain.
    absolute URLs or the WhatsApp link preview breaks.
 5. Confirm auto-renew is on at Namecheap. An expired domain takes the whole site down and
    frees the name for anyone else to register.
-6. Get ETC's answer on the four questions left open by their 2026-08-02 review, and clear the
-   one remaining `tbc` badge in the gallery:
-   - the name of the group holding `g21` and `g31`, currently guessed as `Recognition`;
-   - a caption for `g31`, for which only a position was given;
-   - `g38`, where "gambar bagi nampak muka" may be a request for a different photograph showing
-     faces rather than a caption;
-   - `g40`, where "Talks (sub title)" is ambiguous.
-7. Ask ETC directly whether any photograph should come down. Their 2026-08-02 review covered
-   all 41 and flagged none, but they never answered the question, and silence is not consent.
+6. Confirm the heading on the last gallery group. ETC answered on 2026-08-03: the pair is from
+   an Environmental Accelerator competition they entered and did not win. They suggested
+   `Competition` but said "leave it empty first until I have a better word", so that heading is
+   in place and still carries the `tbc` badge. **When they settle on a word, replace the
+   heading and delete the badge.** `g31` stays uncaptioned at their request.
 
 ## When ETC sends the missing details
 
@@ -256,6 +252,10 @@ and instructed that all photos go up.** That is recorded here so the decision ha
 date rather than looking like an oversight. If ETC ever asks for one to come down, delete the
 file and its `<figure>` block; nothing else references them.
 
+ETC was then asked directly, in plain terms, whether any photograph should be taken off before
+the site goes public. **Sakiinah answered on 2026-08-03: "I want all the photos."** The question
+was put to her explicitly rather than inferred from her silence, and that is the answer on record.
+
 ### Captions and categories
 
 27 of the 41 arrived with ETC's own caption; 14 arrived with none.
@@ -327,10 +327,22 @@ new tab" still works.
 The control labels live in `<span class="sr">` rather than in an `aria-label`, because the
 language toggle swaps `innerHTML` on `[data-en]` nodes and cannot translate an attribute.
 
+### Why the tiles are not a uniform grid
+
+The gallery used to force every photograph into a 4:3 tile with `object-fit:cover`. It looked
+tidier and it was wrong: 25 of the 41 photographs are portrait or square, and the seven tallest
+lost **58% of their height**, which cut the faces out of the group shots. On 2026-08-03 ETC asked
+to "adjust the photos so that the faces have a clearer view".
+
+So each photograph now keeps its own shape. Rows are ragged by design. **Do not reintroduce a
+fixed `aspect-ratio` or `object-fit:cover` on `.gal img` to tidy the rows up.** That is the exact
+change ETC asked to have undone, and it is not obvious from looking at the page that anything is
+being cropped.
+
 Two things here are load bearing and look like fussiness:
 
-1. `height:auto` in `.gal img`. Without it the `width` and `height` attributes on the tag beat
-   `aspect-ratio`, and every portrait photo renders at full height. This already happened once.
+1. `height:auto` in `.gal img`. Without it the `width` and `height` attributes on the tag win and
+   every photograph renders 900px tall. This already happened once.
 2. The lightbox is its own `(function(){...})()`, separate from the block above it. That block
    returns early on browsers with no `IntersectionObserver`, and the gallery should still open
    there. Do not merge them.

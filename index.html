@@ -358,12 +358,16 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;justify-content:space-
         border-bottom:1px solid rgba(180,206,58,.5);white-space:nowrap}
 .galink:hover{border-bottom-color:var(--leaf-lift)}
 
-.gal{display:grid;gap:1.1rem;margin-top:1.4rem;
+.gal{display:grid;gap:1.1rem;margin-top:1.4rem;align-items:start;
      grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 .gal figure{margin:0}
-/* height:auto is required, not decorative: without it the width/height
-   attributes on the tag win and aspect-ratio is ignored. Same as .person img. */
-.gal img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block;
+/* Every photograph keeps its own shape. A uniform 4:3 tile looked tidier but
+   cropped 58% of the height off the portrait shots, which cut the faces out of
+   the group photos. ETC asked for the faces to be visible, so the rows are
+   allowed to be ragged instead. height:auto is still load bearing: without it
+   the width and height attributes on the tag win and every photo renders 900px
+   tall. Same as .person img. */
+.gal img{width:100%;height:auto;display:block;
          border-radius:3px;background:var(--charcoal-2)}
 .gal figcaption{margin-top:.55rem;font-family:var(--mono);font-size:.72rem;
                 line-height:1.5;color:var(--husk-dim);letter-spacing:.01em}
@@ -664,7 +668,6 @@ html.js .reveal.in{opacity:1;transform:none}
   <div class="wrap reveal">
     <p class="eyebrow" data-en="From the farm">Dari kebun</p>
     <h2 data-en="Workshops, visits and the people who came.">Bengkel, lawatan dan mereka yang datang.</h2>
-    <p class="lede" data-en="Photographs supplied by Ecopro Training Centre. Captions are theirs.">Gambar-gambar dari Ecopro Training Centre. Kapsyen adalah dari mereka.</p>
       <div class="galgroup">
         <h3 data-en="Workshops &amp; training">Bengkel &amp; latihan</h3>
         <div class="gal">
@@ -946,7 +949,7 @@ html.js .reveal.in{opacity:1;transform:none}
         </div>
       </div>
       <div class="galgroup">
-        <h3 data-en="Recognition">Pengiktirafan</h3>
+        <h3 data-en="Competition">Pertandingan</h3>
         <p class="galnote"><span class="tbc" data-en="to confirm">belum sah</span></p>
         <div class="gal">
           <figure>
@@ -957,7 +960,7 @@ html.js .reveal.in{opacity:1;transform:none}
           </figure>
           <figure>
             <a class="gz" href="assets/gallery/g31.jpg">
-              <img src="assets/gallery/g31.jpg" alt="Recognition" loading="lazy" decoding="async" width="900" height="883">
+              <img src="assets/gallery/g31.jpg" alt="Competition" loading="lazy" decoding="async" width="900" height="883">
             </a>
           </figure>
         </div>
