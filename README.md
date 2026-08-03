@@ -301,13 +301,17 @@ Sakiinah asked for it under `Bengkel & latihan / Workshops & training` and suppl
 both languages herself. It is a group shot from the catfish workshop, so it is the one gallery
 tile that pairs with an entry in the `#bengkel` list.
 
-**Open question on that caption.** `#bengkel` has named the academic `Dr. Khalidah Abd Hamid`
-since the Softr site; her caption for `g42` says `Dr Noor Khalidah`. Both came from ETC, so
-neither is a guess and neither was overruled. The page therefore shows two forms of one name until
-she says which is right, at which point **both** places need the same edit: the `.m` span in
-`#bengkel` and the `g42` figcaption plus its `alt`. The Malay rendering of her school,
-`Pusat Pengajian Sains Kajihayat`, was written here rather than supplied, so it is in the same
-question.
+**The academic's name, resolved.** `#bengkel` had named her `Dr. Khalidah Abd Hamid` since the
+Softr site; the `g42` caption said `Dr Noor Khalidah`. Both came from ETC and both were partial.
+Taufiq supplied the full form on **2026-08-03**: **Dr. Noor Khalidah Abdul Hamid**, which contains
+both earlier renderings and explains them. It is now written the same way in all three places, the
+`.m` span in `#bengkel` and the `g42` figcaption plus its `alt`. Note the provenance: this came
+from Taufiq, not from Sakiinah, so it is worth her eye on the review pass even though it is not in
+doubt.
+
+The Malay rendering of the school, `Pusat Pengajian Sains Kajihayat`, was written here rather than
+supplied by ETC. It is the only phrase in that caption not traceable to them, so it stays on the
+review list.
 
 ### Consent
 
