@@ -74,8 +74,8 @@ def main():
         fail("Open Graph URLs did not repoint")
 
     photos = len(list((DIST / "assets" / "gallery").glob("*.jpg")))
-    if photos != 41:
-        fail("expected 41 gallery photographs, found %d" % photos)
+    if photos != 42:
+        fail("expected 42 gallery photographs, found %d" % photos)
 
     zip_path = ROOT / "kebunabi-site"
     if zip_path.with_suffix(".zip").exists():

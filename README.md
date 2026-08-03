@@ -13,7 +13,7 @@ Open `index.html` in a browser and it works.
 ```
 index.html          the whole site
 assets/
-  gallery/          41 photographs from ETC, g01.jpg to g41.jpg, long edge 900px,
+  gallery/          42 photographs from ETC, g01.jpg to g42.jpg, long edge 900px,
                     all lazy loaded so none of it touches the first paint budget
   farm-aerial.jpg   hero background (drone shot of the kebun), 1280px wide
   hakimi.jpg        Dr. Mahamad Hakimi
@@ -267,6 +267,19 @@ workshop, partner and year. They were pulled out of the chat on 2026-08-02 and n
 `assets/gallery/` as `g01.jpg` to `g41.jpg`. That is the only copy outside WhatsApp, so this
 repository is now ETC's photo archive as well as its website.
 
+`g42.jpg` arrived later, on **2026-08-03**, and is the only photograph not from that batch.
+Sakiinah asked for it under `Bengkel & latihan / Workshops & training` and supplied the caption in
+both languages herself. It is a group shot from the catfish workshop, so it is the one gallery
+tile that pairs with an entry in the `#bengkel` list.
+
+**Open question on that caption.** `#bengkel` has named the academic `Dr. Khalidah Abd Hamid`
+since the Softr site; her caption for `g42` says `Dr Noor Khalidah`. Both came from ETC, so
+neither is a guess and neither was overruled. The page therefore shows two forms of one name until
+she says which is right, at which point **both** places need the same edit: the `.m` span in
+`#bengkel` and the `g42` figcaption plus its `alt`. The Malay rendering of her school,
+`Pusat Pengajian Sains Kajihayat`, was written here rather than supplied, so it is in the same
+question.
+
 ### Consent
 
 Several photographs show children clearly, including `Eco School 3, Pottery class, 2025`,
@@ -302,10 +315,10 @@ Caption changes made in that pass, all in her words:
 - `g36`, `g37` captioned `Kg Ewa, Langkawi`.
 - `g40`, `g41` captioned `Earth Festival`, from her note that the bottom two were from it.
 
-One group has no name from ETC. She placed `g31` "next to the Yayasan Hasanah photo" but never
-said what to call that pair, so the heading reads `Pengiktirafan / Recognition` and carries a
-`.tbc` badge. **That badge is the only invented word in the gallery. Replace the heading with
-ETC's own once they answer, and delete the badge.**
+One group briefly had no name from ETC. She placed `g31` "next to the Yayasan Hasanah photo" but
+did not say what to call the pair, so the heading was a guess, `Pengiktirafan / Recognition`,
+carrying a `.tbc` badge. On 2026-08-03 she supplied `Pertandingan / Competition` herself and the
+badge came off in `d745146`. **There are now no invented words and no `tbc` tags in the gallery.**
 
 Earlier, three edits were made to ETC's caption text, all of them removing words aimed at Taufiq
 rather than at a reader: `(only if you allow)` was dropped from the padiponic caption, and the two
