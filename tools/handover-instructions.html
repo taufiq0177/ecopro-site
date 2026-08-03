@@ -67,46 +67,68 @@ needs to hold the keys afterwards.</p>
   about putting your own name on it.
 </div>
 
-<h2><span class="num">3</span> Add your domain to Cloudflare</h2>
+<h2><span class="num">3</span> Tell Cloudflare your domain name</h2>
 <ol>
-  <li>Click <b>Account Home</b> at the top, then <b>Add a domain</b>.</li>
-  <li>Type <code>kebunabi.com</code> and continue. Choose the <b>Free</b> plan again.</li>
-  <li>Cloudflare shows you <b>two nameservers</b>. They look like
-      <code>ana.ns.cloudflare.com</code>. Leave this page open, you need them in the next step.</li>
+  <li>Still in Cloudflare, open <b>Workers &amp; Pages</b> and click your <b>kebunabi</b> project.</li>
+  <li>Open the <b>Custom domains</b> tab, click <b>Set up a custom domain</b>.</li>
+  <li>Type <code>kebunabi.com</code> and continue.</li>
+  <li>Cloudflare shows you a record to add, ending in <code>kebunabi.pages.dev</code>.
+      <b>Leave this page open</b>, you need that address in the next step.</li>
+  <li>Do the same again for <code>www.kebunabi.com</code>, so both addresses work.</li>
 </ol>
+
+<div class="note">
+  <b>Do not change your nameservers, and ignore any Cloudflare screen that asks you to.</b>
+  Your <code>info@kebunabi.com</code> email forwarding only works while kebunabi.com uses
+  Namecheap's own nameservers. Moving them to Cloudflare would stop your email arriving, with no
+  warning and no bounce message. The steps below put the website online without touching mail.
+</div>
 
 <h2><span class="num">4</span> Point the domain at it, in Namecheap</h2>
 <ol>
   <li>In a new tab, sign in at <code>namecheap.com</code>.</li>
-  <li>Click <b>Domain List</b>, find <b>kebunabi.com</b>, click <b>Manage</b>.</li>
-  <li>Find the <b>Nameservers</b> box. Change it from <b>Namecheap BasicDNS</b> to
-      <b>Custom DNS</b>.</li>
-  <li>Paste in the two addresses from Cloudflare, one per line. Click the green tick to save.</li>
+  <li>Click <b>Domain List</b>, find <b>kebunabi.com</b>, click <b>Manage</b>, then open the
+      <b>Advanced DNS</b> tab.</li>
+  <li><b>Delete</b> the two records that point at Namecheap's holding page. They are the
+      <b>A Record</b> with host <code>@</code>, and the <b>CNAME Record</b> with host
+      <code>www</code> whose value mentions <code>parkingpage</code>. Use the bin icon on the
+      right of each row.</li>
+  <li>Click <b>Add New Record</b>. Choose <b>ALIAS Record</b>, host <code>@</code>, value
+      <code>kebunabi.pages.dev</code>.</li>
+  <li>Click <b>Add New Record</b> again. Choose <b>CNAME Record</b>, host <code>www</code>, value
+      <code>kebunabi.pages.dev</code>.</li>
+  <li>Click the green tick on each row to save.</li>
 </ol>
 
 <div class="note">
-  <b>This is not selling or moving your domain.</b> kebunabi.com stays registered with Namecheap
-  and keeps renewing there, in your name. You are only telling the internet which computer answers
-  for it. Nothing about your ownership changes.
+  <b>Leave every other row alone.</b> The rows beginning <code>eforward</code> and the one starting
+  <code>v=spf1</code> are your email. Deleting them stops mail to
+  <code>info@kebunabi.com</code>. Only the two holding-page rows come out.
+  <br><br>
+  <b>None of this sells or moves your domain.</b> kebunabi.com stays registered with Namecheap and
+  keeps renewing there, in your name. You are only telling the internet which computer answers
+  for it.
 </div>
 
-<h2><span class="num">5</span> Join the two together</h2>
+<h2><span class="num">5</span> Wait for it to take effect</h2>
 <ol>
-  <li>Back in Cloudflare, open <b>Workers &amp; Pages</b> and click your <b>kebunabi</b> project.</li>
-  <li>Open the <b>Custom domains</b> tab, click <b>Set up a custom domain</b>.</li>
-  <li>Type <code>kebunabi.com</code> and confirm.</li>
-  <li>Repeat for <code>www.kebunabi.com</code> so both addresses work.</li>
+  <li>Go back to the Cloudflare tab. The custom domain rows will say <b>Pending</b> at first, then
+      turn <b>Active</b> once Cloudflare sees the new records.</li>
+  <li>Cloudflare then issues the padlock certificate automatically. Nothing to click.</li>
 </ol>
 
-<p>The change can take anywhere from a few minutes to a few hours to reach everyone. Cloudflare
-emails you when your domain is active. After that, <code>https://kebunabi.com</code> shows the
-website, with the padlock, for everybody.</p>
+<p>The change usually takes a few minutes, but can take a few hours to reach everyone. After that,
+<code>https://kebunabi.com</code> shows the website, with the padlock, for everybody.</p>
 
 <h2><span class="num">6</span> Once it is working</h2>
 <ol class="tick">
   <li>Open <b>https://kebunabi.com</b> on your own phone, on mobile data rather than wifi.</li>
+  <li>Open <b>https://www.kebunabi.com</b> too. Both have to work.</li>
   <li>Send the link to yourself on WhatsApp and check the preview picture appears.</li>
   <li>Try the <b>Borang tempahan</b> button and check the booking form opens.</li>
+  <li><b>Send an email to info@kebunabi.com from your phone</b> and check it still arrives where it
+      used to. Do this on the same day, not next week. If mail ever stops, this step is where it
+      broke.</li>
   <li>Put the address in your Facebook and Instagram profiles.</li>
   <li>In Namecheap, check <b>auto-renew is on</b> for kebunabi.com. If the domain ever expires the
       whole site disappears and anyone in the world can register the name.</li>

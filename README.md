@@ -207,11 +207,38 @@ developer account they will never open again, and the volunteer who built it sta
 permanent unpaid webmaster. That is the failure mode this project is specifically trying to
 avoid.
 
-Connecting the domain means changing the nameservers at Namecheap to the two Cloudflare gives
-you. **Changing nameservers is not transferring the domain.** The domain stays registered at
-Namecheap and keeps renewing there; only the DNS answers move. Worth saying plainly to ETC,
-because the two get confused and the 60 day lock makes a real transfer impossible right now
-anyway.
+### Do not move the nameservers
+
+The obvious way to connect the domain is to switch Namecheap to Cloudflare's nameservers. **That
+would silently kill `info@kebunabi.com`.** Namecheap's free email forwarding only runs while the
+domain uses Namecheap's own DNS; the forwarding is implemented as `eforward1-5.registrar-servers.com`
+MX records plus an SPF `include:spf.efwd.registrar-servers.com`, and all of it disappears the
+moment the nameservers point elsewhere. Nothing bounces, nothing warns, mail just stops.
+
+Verified live on 2026-08-03:
+
+```
+NS   dns1.registrar-servers.com, dns2.registrar-servers.com
+MX   10 eforward1/2/3, 15 eforward4, 20 eforward5 .registrar-servers.com
+TXT  v=spf1 include:spf.efwd.registrar-servers.com ~all
+A    @   192.64.119.215            <- Namecheap holding page
+CNAME www parkingpage.namecheap.com <- Namecheap holding page
+```
+
+So the domain stays on Namecheap BasicDNS, and Cloudflare Pages is attached from the outside:
+delete the two holding-page rows, add `ALIAS @ -> kebunabi.pages.dev` and
+`CNAME www -> kebunabi.pages.dev`, leave the MX and SPF rows untouched. Cloudflare Pages supports
+custom domains whose DNS lives elsewhere and issues the certificate on its own. The apex needs
+`ALIAS` rather than `CNAME` because DNS forbids a CNAME at the root; Namecheap BasicDNS provides
+`ALIAS` for exactly this.
+
+An earlier draft of the handover PDF told ETC to switch nameservers. That instruction was wrong
+and is corrected. **If anyone ever reintroduces it, they take the farm's email address down with
+it.**
+
+None of this is a transfer. The domain stays registered at Namecheap and keeps renewing there;
+only the answer for the website moves. Worth saying plainly to ETC, because the two get confused
+and the 60 day lock makes a real transfer impossible right now anyway.
 
 Deploying is a drag and drop into Cloudflare Pages. No git, no build step, no command line.
 Whoever holds the ETC account can do it.
@@ -232,9 +259,11 @@ zip are gitignored; rebuild rather than commit them.
 
 `tools/handover-instructions.html` renders to *Kebun Abi - putting the website online.pdf* with
 `weasyprint`. It is written for a non-technical reader: Cloudflare signup, drag and drop deploy,
-the Namecheap nameserver change, and the checks afterwards. It says in as many words that
-changing nameservers is not selling or moving the domain, because that is the sentence that
-frightens owners into stopping halfway.
+the two Namecheap DNS rows, and the checks afterwards. It says in as many words that this is not
+selling or moving the domain, because that is the sentence that frightens owners into stopping
+halfway, and it tells them twice not to touch the nameservers or the `eforward` rows. The
+post-launch checklist ends with sending a test mail to `info@kebunabi.com` on the same day, so a
+broken forward is caught in minutes rather than discovered by a lost enquiry.
 
 Once the Cloudflare copy is live and the domain resolves, do **not** delete this repository
 straight away. The preview link has already been sent to ETC, so it may end up pasted into a
