@@ -112,6 +112,56 @@ The domain remains registered at Namecheap.
 `info@kebunabi.com` forwards to `ecopronetwork@gmail.com` through Cloudflare Email Routing since
 2026-08-05. See the Email Routing section below.
 
+### What a search engine sees, fixed 2026-08-16
+
+Until this date the site **soft 404'd**. Every address that did not exist returned the full
+homepage with a `200`, which had three consequences worth spelling out, because none of them are
+visible to a human visitor:
+
+1. `/robots.txt` and `/sitemap.xml` both answered with 81 KB of HTML. A crawler asking for
+   crawl rules got a web page.
+2. Any invented URL looked like a real, indexable page. There is no limit on how many of those a
+   crawler can try.
+3. `www` and the apex both serve a `200` and **neither redirects to the other**, so they were two
+   different addresses holding identical content.
+
+The fix is four files, and `tools/build-launch-bundle.py` produces three of them:
+
+| File | Where it comes from | What it does |
+|---|---|---|
+| `404.html` | a real file in the repo root, copied into `dist/` | Cloudflare Pages only returns a genuine `404` if this exists at the root of the upload. That is the whole mechanism. |
+| `robots.txt` | generated from `LIVE` | allow everything, point at the sitemap |
+| `sitemap.xml` | generated from `LIVE` | one `<url>`, because the site is one page |
+| `<link rel="canonical">` | in `index.html` | names the apex as the real address, so `www` stops competing with it |
+
+Two decisions inside that worth keeping:
+
+- **The canonical tag is written as the GitHub Pages preview URL**, not as `kebunabi.com`. The
+  launch script already rewrites every preview URL to the live one, so it is repointed for free and
+  it cannot drift out of step with the Open Graph tags. On the preview it is self referential, which
+  is also correct.
+- **`sitemap.xml` takes its `lastmod` from `git log -1 --format=%cs index.html`**, and omits the
+  field entirely outside a git checkout. A file modification time is not a substitute: any clone or
+  copy resets it to today, and a crawler believes `lastmod`. Wrong is worse than absent.
+
+Verified live on the deployment: an unknown path and a deep unknown path both return `404` and the
+Malay error page, `robots.txt` returns `text/plain`, `sitemap.xml` returns `application/xml`.
+
+The build script refuses to build if `404.html` is missing or empty, if the canonical tag is absent
+or still on the preview URL, if any of the three files lacks the content that makes it about this
+site, or if the draft banner or a preview URL reaches the 404 page. All four were tested by breaking
+the inputs on purpose.
+
+### `assets/gallery/g02.jpg` is deliberately unreferenced
+
+`g02.jpg` is the behind-the-scenes shot of the Nawaitu filming. It was the only photograph in the
+"Liputan media & TV" gallery group, and that group was removed on 2026-08-15 when the RTM material
+got its own `#dokumentari` section. The file was kept rather than deleted, because it is ETC's
+photograph and because the build script asserts exactly 42 photographs on disk.
+
+So the counts differ on purpose: **42 files in `assets/gallery/`, 41 of them rendered.** If you ever
+delete `g02.jpg`, change that assertion to 41 in the same commit or the build will fail.
+
 ## Current preview
 
 <https://taufiq0177.github.io/ecopro-site/> - temporary, hosted from this repo via GitHub
@@ -412,10 +462,16 @@ mail rows. Re-add the five `eforward` MX and the Namecheap SPF TXT listed above 
 to its 2026-08-03 shape, though the forwarder itself only works again if the nameservers also go
 back to Namecheap.
 
-**Stale in the handover PDF.** `tools/handover-instructions.html` still tells ETC not to move the
-nameservers and to leave the `eforward` rows alone. Both instructions are now wrong: the
-nameservers moved on 2026-08-03 and the `eforward` rows were deleted on 2026-08-05. Regenerate the
-PDF before it is put in front of ETC again.
+**The handover sheet used to contradict all of this, and was rewritten on 2026-08-16.**
+`tools/handover-instructions.html` was a first-time setup guide written on 3 August. It told ETC in
+bold not to move the nameservers and to leave the `eforward` rows alone. The nameservers moved that
+same day and the `eforward` rows were deleted two days later, so anyone following it would have put
+the website and the mail back on Namecheap and broken both. It is now an operations sheet for a site
+that is already live: which of ETC's three accounts holds what, how to upload a change, how to roll
+one back, the three things not to touch, and how `info@` actually works. The rendered PDF is
+`Kebun Abi - running the website.pdf`. The old `Kebun Abi - putting the website online.pdf` was
+deleted rather than left where someone could print it by mistake; it is still in git history if it is
+ever wanted.
 
 ### No wildcard DNS record
 
