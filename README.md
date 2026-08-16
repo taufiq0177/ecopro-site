@@ -41,6 +41,41 @@ Do not point the favicon at a full logo file. A logo with a ring of small text i
 unreadable smudge at 32 pixels, and the browser downloads it on every single page load.
 `icon.png` exists for this.
 
+### The teaser video, added 2026-08-15
+
+`assets/video/nawaitu-teaser.mp4` is the RTM TV1 promo for the Nawaitu episode, 70 seconds,
+4.8 MB. It does not touch first paint. The `<video>` carries `preload="none"`, so a visitor
+who never scrolls to `#dokumentari` downloads none of it. Verified: `readyState` is 0 at the
+top of the page and only becomes 4 once the section is on screen.
+
+Three facts worth keeping, because none of them are obvious.
+
+1. **The source is a broadcast master.** Sakiinah's Google Drive copy is 106 MB, 1920x1080,
+   12 Mbps. Shipping that to a rural phone would be indefensible. It is re-encoded to 960x540
+   at about 570 kbps, which holds up fine in a frame that is 348 px wide on a phone and never
+   wider than 940 px on a desktop. If it is ever replaced, re-encode rather than dropping in
+   whatever ETC sends:
+   `ffmpeg -i in.mp4 -vf scale=960:-2:flags=lanczos -c:v libx264 -profile:v main -preset slow -crf 30 -pix_fmt yuv420p -c:a aac -b:a 80k -movflags +faststart out.mp4`
+2. **Downloading from Drive needs the confirm step.** Anything over about 100 MB returns an
+   HTML "Virus scan warning" page instead of the file. The real download is a second request
+   to `drive.usercontent.google.com/download` carrying the `uuid` and `confirm=t` values
+   parsed out of that page. A plain `curl` on the share link silently saves 2.5 KB of HTML.
+3. **It is served from this site, not embedded.** That is what makes autoplay on scroll work
+   at all, and it removes the Drive link as something that can break. It also means
+   kebunabi.com hosts RTM material rather than pointing at it. Taufiq decided on 2026-08-15
+   not to raise the question with ETC. Undoing it is one file and one section.
+
+The full episode is a separate `#episod` band, and it can only ever be a link: `rtmklik.rtm.gov.my`
+answers with `x-frame-options: SAMEORIGIN` and `content-security-policy: frame-ancestors 'self'`,
+so RTM's player will not run inside another page. Do not spend an afternoon trying.
+
+Autoplay rules, so nobody "fixes" them later. It starts muted, because no current browser
+will autoplay audio and a rejected `play()` leaves a dead frame. It pauses when scrolled past,
+so nobody pays for video they skipped. It plays through once rather than looping. And it does
+not autoplay at all when the visitor has reduced motion or data saver turned on: those get the
+poster and the normal controls. The green "Tekan untuk bunyi" button is the only honest way to
+tell someone the clip has sound they have not heard yet.
+
 ## Editing the text
 
 Malay is the real content in the HTML. English lives in a `data-en` attribute on the same tag.
@@ -74,7 +109,8 @@ Hosting is Cloudflare Pages project `kebunabi` in ETC's own Cloudflare account, 
 upload of `kebunabi-site.zip`. DNS is the Cloudflare zone for kebunabi.com in the same account.
 The domain remains registered at Namecheap.
 
-**Outstanding:** `info@kebunabi.com` forwards nowhere. See the nameserver section below.
+`info@kebunabi.com` forwards to `ecopronetwork@gmail.com` through Cloudflare Email Routing since
+2026-08-05. See the Email Routing section below.
 
 ## Current preview
 
@@ -252,8 +288,9 @@ REDIRECT DOMAIN and REDIRECT EMAIL with "To perform this function from your acco
 first change your nameservers to Namecheap default." `info@kebunabi.com` stopped forwarding at
 that instant. The `eforward` MX records and the SPF TXT were copied into the Cloudflare zone
 before the switch, so the DNS still points at Namecheap's mail servers, but Namecheap will no
-longer honour the forwarding rule behind them. **Cloudflare Email Routing has to replace it**, and
-that needs a verification click in `ecopronetwork@gmail.com` before it will deliver anything.
+longer honour the forwarding rule behind them. **Cloudflare Email Routing has to replace it.**
+That was done on 2026-08-05 and is described under "Email Routing" below. The cost turned out to
+be about twenty minutes, not a lost address.
 
 **Rollback.** Set the nameservers at Namecheap back to `dns1.registrar-servers.com` and
 `dns2.registrar-servers.com`. The BasicDNS records are still on file there and the email forwarder
@@ -304,6 +341,10 @@ MX     kebunabi.com      -> eforward1/2/3 (10), eforward4 (15), eforward5 (20)
 TXT    kebunabi.com      -> v=spf1 include:spf.efwd.registrar-servers.com ~all
 ```
 
+All six mail rows above, the five `eforward` MX and the Namecheap SPF TXT, were deleted on
+2026-08-05 when Email Routing took over. The
+zone now holds the two CNAMEs plus three Cloudflare MX rows, a DKIM TXT and a Cloudflare SPF TXT.
+
 The apex `CNAME` is legal here only because Cloudflare flattens CNAMEs at the zone root. That
 flattening is the entire reason the nameservers had to move.
 
@@ -328,9 +369,53 @@ want is the `Select plan` button inside the Free card.
 **Order matters.** Complete the zone onboarding *before* changing the nameservers at the registrar.
 Doing it in the other order, as happened here, takes the domain down for the gap.
 
-The MX and SPF rows are carried over so that DNS keeps pointing at the same mail servers, but see
-the warning above: Namecheap will not honour the forwarding rule now that it is not authoritative.
-Those rows are a placeholder until Cloudflare Email Routing replaces them.
+### Email Routing, configured 2026-08-05
+
+`info@kebunabi.com` forwards to `ecopronetwork@gmail.com`. Cloudflare Email Routing on the zone,
+free, replacing the Namecheap forwarder the nameserver move killed.
+
+| Piece | State |
+|---|---|
+| Destination address | `ecopronetwork@gmail.com`, verified |
+| Rule | literal `info@kebunabi.com` -> forward, enabled |
+| Catch-all | present but disabled, so unmatched addresses are rejected |
+| Service | `enabled: true`, `status: ready`, `synced: true` |
+| DNS | 3 Cloudflare MX, DKIM TXT at `cf2024-1._domainkey`, SPF `include:_spf.mx.cloudflare.net` |
+
+**No verification email was needed.** The README previously assumed a click in ETC's inbox was
+required. It was not: Cloudflare returns `status: "verified"` the instant you add a destination
+address that matches the account's own login email, and `ecopronetwork@gmail.com` is exactly that.
+Adding any *other* address would still need the click. This is the difference between needing ETC
+to act and not needing them at all, so it is worth knowing before planning around them.
+
+**Email Routing refuses to install its DNS while foreign MX rows exist.** "Add missing records"
+fails with *"Existing non-Cloudflare MX records conflict with Email Routing. Remove or update them
+and try again."* The five `eforward` MX rows and the Namecheap SPF TXT had to be deleted first.
+Deleting them cost nothing, since Namecheap had already stopped honouring the forwarder behind
+them. Once they were gone the same button installed all five records and locked them, and the
+service flipped from `unconfigured` to `ready` on its own.
+
+**Verified without sending anything.** An SMTP probe from another host, stopping at `RCPT TO` and
+quitting before `DATA`, proves acceptance with no message delivered:
+
+```
+RCPT info@kebunabi.com          -> 250 2.1.0 Ok
+RCPT randomtypo@kebunabi.com    -> 550 5.1.1 Address does not exist
+```
+
+That second line is the catch-all behaviour: a typo bounces back to the sender rather than being
+silently binned, which is the outcome to prefer. Note that port 25 is blocked on the usual dev
+machines, so the probe has to run from a VPS.
+
+**Rollback**, if Email Routing ever has to go: disabling it in the dashboard removes the Cloudflare
+mail rows. Re-add the five `eforward` MX and the Namecheap SPF TXT listed above to return the zone
+to its 2026-08-03 shape, though the forwarder itself only works again if the nameservers also go
+back to Namecheap.
+
+**Stale in the handover PDF.** `tools/handover-instructions.html` still tells ETC not to move the
+nameservers and to leave the `eforward` rows alone. Both instructions are now wrong: the
+nameservers moved on 2026-08-03 and the `eforward` rows were deleted on 2026-08-05. Regenerate the
+PDF before it is put in front of ETC again.
 
 ### No wildcard DNS record
 

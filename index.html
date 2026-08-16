@@ -343,6 +343,52 @@ html.js .cycle.drawn .chev{transition:opacity .5s ease 1.5s;opacity:.75}
 footer{padding-block:2.5rem;border-top:1px solid rgba(228,226,211,.14);font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;color:var(--husk-dim)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;justify-content:space-between}
 
+/* ---------- documentary teaser ----------
+   Served from this site as a plain <video>. That is what makes autoplay on scroll
+   possible at all: an embedded Drive or YouTube player cannot be driven this way,
+   and a Drive link breaks whenever the file is moved. */
+.film{background:var(--charcoal)}
+.film .intro{max-width:56ch;color:var(--husk-dim);margin:0}
+.filmvid{position:relative;margin:2.4rem 0 0;max-width:940px;background:#14160F;
+         border:1px solid rgba(228,226,211,.18)}
+.filmvid video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#14160F}
+.filmvid .badge{
+  position:absolute;top:0;left:0;z-index:2;font-family:var(--mono);font-size:.62rem;
+  letter-spacing:.14em;text-transform:uppercase;background:var(--clay);color:#fff;padding:.3rem .62rem;
+}
+/* Muted is the price of autoplay in every current browser, so say so plainly
+   rather than letting people assume the clip has no sound. Unhidden by script,
+   and only when the clip is actually playing muted. */
+.soundbtn{
+  position:absolute;top:.7rem;right:.7rem;z-index:2;font-family:var(--mono);
+  font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;
+  color:var(--ink);background:var(--leaf);border:0;padding:.55rem .9rem;
+  box-shadow:0 4px 18px rgba(0,0,0,.45);transition:background .18s;
+}
+.soundbtn:hover{background:var(--leaf-lift)}
+.soundbtn[hidden]{display:none}
+/* Caption sits inside the frame, so it needs its own padding rather than the
+   margin the loose captions elsewhere on the page use. */
+.filmvid figcaption{margin:0;padding:.75rem .9rem .85rem;font-size:.7rem;
+                    border-top:1px solid rgba(228,226,211,.12)}
+
+/* ---------- full episode ----------
+   Sits directly under the teaser inside the same section. A border and a slightly
+   darker fill separate it, which is enough: it does not need its own band, and the
+   two belong together as one thought. Width matches .filmvid so the edges line up. */
+.epbox{
+  max-width:940px;margin:1.5rem 0 0;padding:clamp(1.15rem,3vw,1.75rem);
+  border:1px solid rgba(228,226,211,.18);background:rgba(20,22,16,.34);
+  display:grid;gap:1.25rem;grid-template-columns:1fr;align-items:center;
+}
+@media(min-width:720px){.epbox{grid-template-columns:1fr auto;gap:2rem}}
+.epbox .eyebrow{margin-bottom:.5rem}
+.epbox h3{font-size:clamp(1.2rem,2.1vw,1.55rem);line-height:1.15}
+.epmeta{margin:.6rem 0 0;font-size:.85rem;color:var(--husk-dim)}
+/* justify-self keeps the button its own width instead of stretching the grid cell,
+   and start keeps it left aligned once the layout stacks on a phone. */
+.epbox .btn{justify-self:start;white-space:nowrap}
+
 /* draft banner - delete this element before launch */
 .draftbar{background:var(--clay);color:#fff;font-family:var(--mono);font-size:.72rem;letter-spacing:.04em;text-align:center;padding:.6rem 1rem;line-height:1.5}
 
@@ -666,6 +712,53 @@ html.js .reveal.in{opacity:1;transform:none}
   </div>
 </section>
 
+<!-- Lifted out of the gallery on 2026-08-15. It was one photo in a "Liputan media"
+     group with the RTM link buried in its caption, which nobody found. An RTM
+     broadcast is the strongest proof on the page, so it gets its own section.
+
+     The teaser is served from this site, not from Google Drive and not from an
+     embedded player. A Drive link dies the moment the file is moved or renamed,
+     and an embed cannot be autoplayed on scroll the way this can. The source was
+     a 106 MB, 1920x1080, 12 Mbps broadcast master; it is cut to 960x540 at about
+     570 kbps, which is 4.8 MB for the whole 70 seconds. -->
+<section class="film" id="dokumentari">
+  <div class="wrap reveal">
+    <p class="eyebrow" data-en="Media">Liputan media</p>
+    <h2 data-en="Kebun Abi on RTM.">Kebun Abi di RTM.</h2>
+    <p class="intro" data-en="RTM filmed at the farm for Nawaitu, episode 5, Halalan Toyyiban. It went out on TV1 on 23 February 2026.">RTM merakam di kebun untuk rancangan Nawaitu, episod 5, Halalan Toyyiban. Ia disiarkan di TV1 pada 23 Februari 2026.</p>
+
+    <!-- preload="none" matters: nothing is fetched until the section is scrolled to,
+         so the 4.8 MB never touches a visitor who does not reach this far down. -->
+    <figure class="filmvid">
+      <span class="badge">RTM TV1</span>
+      <video
+        src="assets/video/nawaitu-teaser.mp4"
+        poster="assets/video/nawaitu-teaser-poster.jpg"
+        width="960" height="540"
+        preload="none" muted playsinline controls
+        aria-label="Teaser Nawaitu, episod Halalan Toyyiban"></video>
+      <button class="soundbtn" type="button" hidden>
+        <span data-en="Tap for sound">Tekan untuk bunyi</span>
+      </button>
+      <figcaption data-en="Teaser broadcast on RTM TV1, 1 minute 10 seconds. It starts on its own, without sound, and stops when you scroll past.">Teaser siaran RTM TV1, 1 minit 10 saat. Ia bermula sendiri, tanpa bunyi, dan berhenti apabila anda menatal melepasinya.</figcaption>
+    </figure>
+
+    <!-- The full episode lives in the same section, directly under the teaser, because
+         the two are one thought: here is the clip, here is the whole thing. It stays a
+         link and can never be anything else. rtmklik.rtm.gov.my answers with
+         x-frame-options: SAMEORIGIN and content-security-policy: frame-ancestors 'self',
+         so RTM's player will not run inside anyone else's page. -->
+    <div class="epbox" id="episod">
+      <div class="epwho">
+        <p class="eyebrow" data-en="The full episode">Episod penuh</p>
+        <h3>Nawaitu, Episod 5, Halalan Toyyiban</h3>
+        <p class="epmeta" data-en="RTM TV1, first broadcast 23 February 2026. Plays on RTM's own site.">RTM TV1, siaran pertama 23 Februari 2026. Dimainkan di laman RTM sendiri.</p>
+      </div>
+      <a class="btn btn-solid" href="https://rtmklik.rtm.gov.my/play/program/nawaitu/nawaitus1ep5halalantoyyiban" target="_blank" rel="noopener" data-en="Watch on RTM Klik">Tonton di RTM Klik</a>
+    </div>
+  </div>
+</section>
+
 <section id="galeri">
   <div class="wrap reveal">
     <p class="eyebrow" data-en="From the farm">Dari kebun</p>
@@ -945,17 +1038,7 @@ html.js .reveal.in{opacity:1;transform:none}
           </figure>
         </div>
       </div>
-      <div class="galgroup">
-        <h3 data-en="Media &amp; TV feature">Liputan media &amp; TV</h3>
-        <div class="gal">
-          <figure>
-            <a class="gz" href="assets/gallery/g02.jpg">
-              <img src="assets/gallery/g02.jpg" alt="Documentary shooting Nawaitu, RTM 2026" loading="lazy" decoding="async" width="900" height="675">
-            </a>
-            <figcaption>Documentary shooting Nawaitu, RTM 2026 <a class="galink" href="https://rtmklik.rtm.gov.my/play/program/nawaitu/nawaitus1ep5halalantoyyiban" target="_blank" rel="noopener" data-en="Watch the documentary">Tonton dokumentari</a></figcaption>
-          </figure>
-        </div>
-      </div>
+      <!-- The "Liputan media & TV" group used to sit here. Moved to #dokumentari. -->
       <div class="galgroup">
         <h3 data-en="Competition">Pertandingan</h3>
         <div class="gal">
@@ -1154,6 +1237,59 @@ html.js .reveal.in{opacity:1;transform:none}
     }, { threshold: 0.25 });
     io2.observe(cycle);
   }
+})();
+
+/* Documentary teaser: starts itself when scrolled to, stops when scrolled past.
+   Separate function for the same reason as the lightbox below.
+
+   Three things are deliberate. It starts muted, because no browser will autoplay
+   a clip with sound and a blocked play() would leave a dead frame. It pauses on
+   the way out, so nobody downloads 4.8 MB of video they scrolled straight past.
+   And it does not autoplay at all for someone who has asked for reduced motion or
+   turned on data saver: those visitors get the poster and the normal controls. */
+(function(){
+  var v = document.querySelector('.filmvid video');
+  if (!v) return;
+
+  var btn = document.querySelector('.soundbtn');
+
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var conn = navigator.connection || navigator.webkitConnection;
+  var thrifty = !!(conn && (conn.saveData || /^([23]g|slow-2g)$/.test(conn.effectiveType || '')));
+
+  if (btn){
+    btn.addEventListener('click', function(){
+      v.muted = false;
+      v.volume = 1;
+      btn.hidden = true;
+      if (v.paused) v.play().catch(function(){});
+    });
+  }
+
+  if (reduced || thrifty || !('IntersectionObserver' in window)) return;  // poster and controls only
+
+  v.muted = true;                 // set again here: autoplay is refused without it
+  var finished = false;           // play it through once, do not loop them back in
+  v.addEventListener('ended', function(){
+    finished = true;
+    if (btn) btn.hidden = true;
+  });
+
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (e.isIntersecting && !finished){
+        v.play().then(function(){
+          if (btn && v.muted) btn.hidden = false;
+        }).catch(function(){
+          if (btn) btn.hidden = true;   // browser refused, the controls still work
+        });
+      } else if (!v.paused){
+        v.pause();
+      }
+    });
+  }, { threshold: 0.5 });
+
+  io.observe(v);
 })();
 
 /* Lightbox. Deliberately a separate function: the block above returns early on
