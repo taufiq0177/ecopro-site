@@ -10,6 +10,13 @@
      cannot compete with the real domain later. Delete this line at launch. -->
 <meta name="robots" content="noindex, nofollow">
 
+<!-- Both www and the apex serve this page with a 200, and neither redirects to the
+     other, so without this tag they are two addresses holding identical content.
+     Written as the preview URL on purpose: tools/build-launch-bundle.py rewrites
+     every preview URL to https://kebunabi.com/ at launch, so this needs no extra
+     handling there and cannot drift out of step with the Open Graph tags. -->
+<link rel="canonical" href="https://taufiq0177.github.io/ecopro-site/">
+
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ecopro Training Centre - Kebun Abi">
 <meta property="og:description" content="Pusat latihan pertanian dan penternakan lestari di Kampung Nesam, Perlis. Bekerja bersama alam sejak 2020.">

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Kebun Abi website - putting it online</title>
+<title>Kebun Abi website - how it works and how to change it</title>
 <style>
   @page { size: A4; margin: 18mm 16mm 16mm; }
   body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 10.5pt; line-height: 1.55; color: #1b1d18; }
@@ -24,132 +24,161 @@
           color: #5a5f52; font-size: 9pt; }
   .tick { list-style: none; margin-left: 0; }
   .tick li:before { content: "\25A1\00a0\00a0"; color: #8EA822; }
+  table { border-collapse: collapse; width: 100%; margin: 3mm 0 4mm; font-size: 9.8pt; }
+  th, td { text-align: left; vertical-align: top; padding: 1.8mm 2.5mm; border-bottom: 0.5pt solid #d5d7cc; }
+  th { background: #f4f5ef; font-size: 9.3pt; }
 </style>
 </head>
 <body>
 
-<h1>Putting the Kebun Abi website online</h1>
-<p class="sub">Ecopro Training Centre &middot; everything below is free and takes about 30 minutes</p>
+<h1>Running the Kebun Abi website</h1>
+<p class="sub">Ecopro Training Centre &middot; the website is already online &middot; keep this sheet</p>
 
-<p>The website is finished and sitting in a folder called <code>kebunabi-site</code>. These steps
-put it on the internet at <b>kebunabi.com</b>, under accounts that belong to Ecopro. Nobody else
-needs to hold the keys afterwards.</p>
-
-<div class="note">
-  <b>Do this on a laptop or desktop, not a phone.</b> Step 2 needs you to drag a folder, which
-  phones cannot do. You will need the Namecheap login you used to buy the domain.
-</div>
-
-<h2><span class="num">1</span> Make a free Cloudflare account</h2>
-<ol>
-  <li>Go to <code>dash.cloudflare.com/sign-up</code></li>
-  <li>Enter an Ecopro email address and pick a password. Use an address more than one person can
-      reach, not a personal one.</li>
-  <li>Open the confirmation email Cloudflare sends and click the link inside.</li>
-  <li>If it offers you a paid plan, choose the <b>Free</b> plan. Nothing here costs money.</li>
-</ol>
-
-<h2><span class="num">2</span> Put the website online</h2>
-<ol>
-  <li>Sign in to Cloudflare. In the menu on the left, click <b>Compute (Workers)</b>, then
-      <b>Workers &amp; Pages</b>.</li>
-  <li>Click <b>Create</b>, then the <b>Pages</b> tab, then <b>Upload assets</b>.</li>
-  <li>Give it the name <code>kebunabi</code> and click <b>Create project</b>.</li>
-  <li>Drag the whole <code>kebunabi-site</code> folder into the upload box. Wait for the
-      photographs to finish uploading. There are 42 of them, so give it a minute.</li>
-  <li>Click <b>Deploy site</b>.</li>
-  <li>Cloudflare gives you an address ending in <code>.pages.dev</code>. Open it. The website
-      should appear. <b>Check it before going on.</b></li>
-</ol>
+<p>The website is live at <b>kebunabi.com</b>. It went online on 3 August 2026 and it runs on
+accounts that belong to Ecopro. Nobody outside Ecopro holds the keys. This sheet explains what you
+own, how to change the site later, and the few things you should not change.</p>
 
 <div class="note ok">
-  <b>The site is live at this point</b>, just at an ugly address. Everything after this is only
-  about putting your own name on it.
+  <b>An earlier version of this sheet was a set of steps for putting the site online for the first
+  time.</b> That job is done, and it was done differently to how those steps described. Throw the
+  old sheet away. This one replaces it.
 </div>
 
-<h2><span class="num">3</span> Tell Cloudflare your domain name</h2>
+<h2><span class="num">1</span> What you own, and where each thing lives</h2>
+
+<table>
+  <tr><th>Thing</th><th>Which account</th><th>What it does</th></tr>
+  <tr>
+    <td>The domain name<br><code>kebunabi.com</code></td>
+    <td><b>Namecheap</b><br>account <code>kebunabi</code></td>
+    <td>The name itself, and its yearly renewal. Registered 27 July 2026, renews 27 July 2027.</td>
+  </tr>
+  <tr>
+    <td>The website<br>and its address settings</td>
+    <td><b>Cloudflare</b><br>signed in as <code>ecopronetwork@gmail.com</code></td>
+    <td>Holds the actual pages, the padlock certificate, and the settings that point the domain at
+        them. Free plan.</td>
+  </tr>
+  <tr>
+    <td>The <code>info@kebunabi.com</code> email</td>
+    <td><b>Cloudflare</b>, same account</td>
+    <td>Forwards anything sent to <code>info@kebunabi.com</code> into
+        <code>ecopronetwork@gmail.com</code>.</td>
+  </tr>
+  <tr>
+    <td>The booking form</td>
+    <td><b>Google</b><br><code>ecopronetwork@gmail.com</code></td>
+    <td>The <b>Borang tempahan</b> button on the site opens it. Ecopro has owned it since
+        27 July 2026, so enquiries land in your own Drive.</td>
+  </tr>
+</table>
+
+<p>Three logins in total, and Ecopro holds all three. If you can sign in to Namecheap, Cloudflare
+and <code>ecopronetwork@gmail.com</code>, you control everything.</p>
+
+<h2><span class="num">2</span> Changing the website later</h2>
+
+<p>The whole website is one folder called <code>kebunabi-site</code>. To change anything, someone
+edits that folder and uploads it again. The old version is never overwritten, so nothing is lost.</p>
+
 <ol>
-  <li>Still in Cloudflare, open <b>Workers &amp; Pages</b> and click your <b>kebunabi</b> project.</li>
-  <li>Open the <b>Custom domains</b> tab, click <b>Set up a custom domain</b>.</li>
-  <li>Type <code>kebunabi.com</code> and continue.</li>
-  <li>Cloudflare shows you a record to add, ending in <code>kebunabi.pages.dev</code>.
-      <b>Leave this page open</b>, you need that address in the next step.</li>
-  <li>Do the same again for <code>www.kebunabi.com</code>, so both addresses work.</li>
+  <li>Sign in at <code>dash.cloudflare.com</code>.</li>
+  <li>In the menu on the left, open <b>Compute (Workers)</b>, then <b>Workers &amp; Pages</b>.</li>
+  <li>Click the project called <b>kebunabi</b>.</li>
+  <li>Click <b>Create deployment</b>. Do not create a new project.</li>
+  <li>Drag the whole <code>kebunabi-site</code> folder into the upload box. It holds 42
+      photographs and a short video, so give it a minute or two.</li>
+  <li>Click <b>Deploy site</b>.</li>
+  <li>Open <b>https://kebunabi.com</b> and check the change is really there before you walk away.</li>
 </ol>
 
 <div class="note">
-  <b>Do not change your nameservers, and ignore any Cloudflare screen that asks you to.</b>
-  Your <code>info@kebunabi.com</code> email forwarding only works while kebunabi.com uses
-  Namecheap's own nameservers. Moving them to Cloudflare would stop your email arriving, with no
-  warning and no bounce message. The steps below put the website online without touching mail.
+  <b>Do this on a laptop or desktop, not a phone.</b> The upload needs you to drag a folder, and
+  phones cannot do that.
 </div>
 
-<h2><span class="num">4</span> Point the domain at it, in Namecheap</h2>
+<h2><span class="num">3</span> Undoing a bad change</h2>
+
+<p>Cloudflare keeps every version of the site that has ever been uploaded. If an upload goes wrong,
+you do not need the old folder back and you do not need to fix anything by hand.</p>
+
 <ol>
-  <li>In a new tab, sign in at <code>namecheap.com</code>.</li>
-  <li>Click <b>Domain List</b>, find <b>kebunabi.com</b>, click <b>Manage</b>.</li>
-  <li>On the <b>Domain</b> tab, scroll to <b>Redirect Domain</b>. There is one row sending
-      kebunabi.com to <code>http://www.kebunabi.com/</code>. Click <b>Remove</b> on it, then save.
-      <b>Do this first.</b> While that redirect exists Namecheap keeps putting the holding-page
-      rows back, and the records you add in the next steps will not stick.</li>
-  <li>Now open the <b>Advanced DNS</b> tab. <b>Delete</b> the two records that point at the
-      holding page: the <b>A Record</b> with host <code>@</code>, and the <b>CNAME Record</b> with
-      host <code>www</code> whose value mentions <code>parkingpage</code>. Use the bin icon on the
-      right of each row.</li>
-  <li>Click <b>Add New Record</b>. Choose <b>ALIAS Record</b>, host <code>@</code>, value
-      <code>kebunabi.pages.dev</code>.</li>
-  <li>Click <b>Add New Record</b> again. Choose <b>CNAME Record</b>, host <code>www</code>, value
-      <code>kebunabi.pages.dev</code>.</li>
-  <li>Click the green tick on each row to save.</li>
+  <li>Open the <b>kebunabi</b> project and go to the <b>Deployments</b> list.</li>
+  <li>Find the version from before the bad change. They are listed newest first, with the date.</li>
+  <li>Click the three dots on that row, then <b>Rollback to this deployment</b>.</li>
 </ol>
+
+<p>The site goes back to how it was, usually within a minute.</p>
+
+<h2><span class="num">4</span> Three things not to change</h2>
 
 <div class="note">
-  <b>Leave every other row alone.</b> The rows beginning <code>eforward</code> and the one starting
-  <code>v=spf1</code> are your email. Deleting them stops mail to
-  <code>info@kebunabi.com</code>. Only the two holding-page rows come out.
-  <br><br>
-  <b>None of this sells or moves your domain.</b> kebunabi.com stays registered with Namecheap and
-  keeps renewing there, in your name. You are only telling the internet which computer answers
-  for it.
+  <b>1. The nameservers.</b> In Namecheap, <code>kebunabi.com</code> is set to use Cloudflare's
+  nameservers. Both the website and the <code>info@</code> email depend on that. Switching them back
+  to Namecheap would take the website down and stop the email, so leave them alone. If any guide or
+  any older sheet tells you to change them, ignore it.
 </div>
 
-<h2><span class="num">5</span> Wait for it to take effect</h2>
+<div class="note">
+  <b>2. Namecheap's DNS and email settings.</b> Since the nameservers moved, Namecheap's own
+  <b>Advanced DNS</b> and <b>Redirect Email</b> screens no longer control anything. Do not add
+  records back there. Everything that matters now lives in Cloudflare.
+</div>
+
+<div class="note">
+  <b>3. The domain registration.</b> Do not transfer <code>kebunabi.com</code> anywhere. It stays at
+  Namecheap, in Ecopro's name, and it renews there. Nothing about the website requires moving it.
+</div>
+
+<h2><span class="num">5</span> Your info@kebunabi.com email</h2>
+
+<p>Mail sent to <code>info@kebunabi.com</code> is forwarded into
+<code>ecopronetwork@gmail.com</code>. There is no separate mailbox to check and no extra password.
+It has worked this way since 5 August 2026.</p>
+
+<p>Two things to know about it:</p>
+
 <ol>
-  <li>Go back to the Cloudflare tab. The custom domain rows will say <b>Pending</b> at first, then
-      turn <b>Active</b> once Cloudflare sees the new records.</li>
-  <li>Cloudflare then issues the padlock certificate automatically. Nothing to click.</li>
+  <li><b>Only <code>info@</code> works.</b> Anything else at that domain, such as a typed
+      mis-spelling, is refused and bounces back to whoever sent it. That is deliberate: a bounce
+      tells the sender to try again, whereas silence would lose the enquiry.</li>
+  <li><b>You receive at that address, you do not send from it.</b> Replies go out from
+      <code>ecopronetwork@gmail.com</code>. Sending as <code>info@</code> is a separate setup that
+      has not been done.</li>
 </ol>
 
-<p>The change usually takes a few minutes, but can take a few hours to reach everyone. After that,
-<code>https://kebunabi.com</code> shows the website, with the padlock, for everybody.</p>
+<p>If mail ever stops arriving, the setting is in Cloudflare under <b>Email</b>, then
+<b>Email Routing</b>. Ask before changing anything there.</p>
 
-<h2><span class="num">6</span> Once it is working</h2>
+<h2><span class="num">6</span> Once a year</h2>
+
 <ol class="tick">
-  <li>Open <b>https://kebunabi.com</b> on your own phone, on mobile data rather than wifi.</li>
-  <li>Open <b>https://www.kebunabi.com</b> too. Both have to work.</li>
-  <li>Send the link to yourself on WhatsApp and check the preview picture appears.</li>
-  <li>Try the <b>Borang tempahan</b> button and check the booking form opens.</li>
-  <li><b>Send an email to info@kebunabi.com from your phone</b> and check it still arrives where it
-      used to. Do this on the same day, not next week. If mail ever stops, this step is where it
-      broke.</li>
-  <li>Put the address in your Facebook and Instagram profiles.</li>
-  <li>In Namecheap, check <b>auto-renew is on</b> for kebunabi.com. If the domain ever expires the
-      whole site disappears and anyone in the world can register the name.</li>
+  <li>Check <b>auto-renew is still on</b> for kebunabi.com in Namecheap. If the domain ever
+      expires, the whole site disappears and anyone in the world can register the name.</li>
+  <li>Check the card on file in Namecheap has not expired.</li>
+  <li>Open <b>https://kebunabi.com</b> and <b>https://www.kebunabi.com</b> on a phone, on mobile
+      data rather than wifi. Both have to work.</li>
+  <li>Send a test email to <code>info@kebunabi.com</code> and check it arrives.</li>
 </ol>
 
-<h2><span class="num">7</span> Changing the website later</h2>
-<p>To swap a photograph or fix a word, someone edits the folder and repeats step 2, choosing
-<b>Create new deployment</b> instead of a new project. Cloudflare keeps every past version, so a
-bad change can be rolled back with one click.</p>
+<h2><span class="num">7</span> Still outstanding</h2>
 
-<div class="note">
-  <b>Keep the folder.</b> <code>kebunabi-site</code> is the website. If it is lost, the site keeps
-  running but nobody can change it. Keep a copy in Google Drive or on a memory stick.
-</div>
+<ol class="tick">
+  <li><b>Turn on two factor authentication in Namecheap.</b> That account controls the domain
+      outright. It is still off.</li>
+  <li><b>Turn on two factor authentication in Cloudflare.</b> That account controls the live
+      website and the email forwarding. It is still off, and its password has been shared in a
+      WhatsApp group, so it should also be changed to a new one once everyone who needs access has
+      it another way.</li>
+  <li><b>Keep a copy of the <code>kebunabi-site</code> folder</b> in Google Drive or on a memory
+      stick. If it is lost the website keeps running, but nobody can change it.</li>
+</ol>
 
 <p class="foot">
-  Prepared for Ecopro Training Centre, 3 August 2026. The website, the domain and the booking form
-  all sit under Ecopro's own accounts. Nothing on this page requires anyone outside Ecopro.
+  Prepared for Ecopro Training Centre. Replaces the sheet dated 3 August 2026, which described a
+  first-time setup that has since been done a different way. The website, the domain, the email
+  forwarding and the booking form all sit under Ecopro's own accounts. Nothing on this page requires
+  anyone outside Ecopro.
 </p>
 
 </body>

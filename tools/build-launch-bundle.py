@@ -31,7 +31,29 @@ def fail(msg):
     sys.exit(1)
 
 
+def git_last_change(path):
+    """The date of the last commit touching path, as YYYY-MM-DD, or None.
+
+    Used for the sitemap's lastmod. Returns None rather than guessing if this is
+    not a git checkout or the file has never been committed: a wrong lastmod is
+    worse than no lastmod, because a crawler trusts it. File modification times
+    are not a substitute, since copying or re-cloning resets them to today.
+    """
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(ROOT), "log", "-1", "--format=%cs", "--", str(path)],
+            capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    date = out.stdout.strip()
+    return date if re.fullmatch(r"\d{4}-\d{2}-\d{2}", date) else None
+
+
 def main():
+    for required in ["index.html", "404.html"]:
+        if not (ROOT / required).exists():
+            fail("%s is missing from the repo root" % required)
+
     html = (ROOT / "index.html").read_text()
 
     # 1. noindex. Leaving this in means the site is never listed by Google at all.
@@ -58,6 +80,33 @@ def main():
     (DIST / "index.html").write_text(html)
     shutil.copytree(ROOT / "assets", DIST / "assets")
 
+    # 4. The three files that make the site legible to a search engine.
+    #
+    # Cloudflare Pages served the homepage, with a 200, for every address that
+    # did not exist. So /robots.txt and /sitemap.xml both answered with the full
+    # HTML page, and an unlimited supply of invented URLs all looked like real
+    # indexable pages. Dropping a 404.html at the root of the upload is what
+    # makes Pages return a real 404 instead.
+    shutil.copy2(ROOT / "404.html", DIST / "404.html")
+
+    (DIST / "robots.txt").write_text(
+        "User-agent: *\n"
+        "Allow: /\n"
+        "\n"
+        "Sitemap: %ssitemap.xml\n" % LIVE)
+
+    # One <url>, because the site is one page. lastmod is omitted rather than
+    # invented when this is not a git checkout; see git_last_change.
+    lastmod = git_last_change(ROOT / "index.html")
+    sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
+               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+               '  <url>',
+               '    <loc>%s</loc>' % LIVE]
+    if lastmod:
+        sitemap.append('    <lastmod>%s</lastmod>' % lastmod)
+    sitemap += ['  </url>', '</urlset>', '']
+    (DIST / "sitemap.xml").write_text("\n".join(sitemap))
+
     # Refuse to ship anything that should not be on a public server.
     leaked = [p for p in DIST.rglob("*") if p.is_file()
               and ("draft" in p.parts or "source" in p.parts)]
@@ -72,6 +121,25 @@ def main():
             fail("%s survived into dist" % label)
     if out.count(LIVE) < 2:
         fail("Open Graph URLs did not repoint")
+    if out.count('<link rel="canonical" href="%s">' % LIVE) != 1:
+        fail("canonical tag missing, duplicated, or still on the preview URL")
+
+    # The search engine files have to be present, non-empty and actually about
+    # this site. An empty robots.txt would be silently accepted by the upload.
+    for name, needle in [("404.html", "Ralat 404"),
+                         ("robots.txt", "Sitemap: %ssitemap.xml" % LIVE),
+                         ("sitemap.xml", "<loc>%s</loc>" % LIVE)]:
+        path = DIST / name
+        if not path.exists() or path.stat().st_size == 0:
+            fail("%s is missing or empty in dist" % name)
+        body = path.read_text()
+        if needle not in body:
+            fail("%s does not contain %r" % (name, needle))
+    err = (DIST / "404.html").read_text()
+    for bad, label in [("draftbar", "draft banner"),
+                       ("taufiq0177.github.io", "preview URL")]:
+        if bad in err:
+            fail("%s is in 404.html" % label)
 
     photos = len(list((DIST / "assets" / "gallery").glob("*.jpg")))
     if photos != 42:
@@ -86,6 +154,8 @@ def main():
     print("dist/ built  %s  %d photographs" % (size, photos))
     print("zip          %s" % zip_path.with_suffix(".zip"))
     print("checks       noindex removed, banner removed, og tags point at %s" % LIVE)
+    print("seo          404.html, robots.txt, sitemap.xml written; lastmod %s"
+          % (lastmod or "omitted, not a git checkout"))
 
 
 if __name__ == "__main__":

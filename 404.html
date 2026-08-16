@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halaman tidak dijumpai - Kebun Abi</title>
+
+<!-- An error page should never be indexed. Cloudflare Pages already serves this
+     with a real 404 status, which is enough on its own, but this is the backstop
+     if that ever regresses to a 200 the way the site behaved before this file
+     existed. -->
+<meta name="robots" content="noindex">
+
+<!-- Root relative, unlike index.html. This page answers for any depth of wrong
+     URL, so a relative path would look for the icon next to the address that was
+     never there in the first place. -->
+<link rel="icon" href="/assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;1,6..72,400&display=swap" rel="stylesheet">
+
+<style>
+/* Lifted from index.html so a wrong address still looks like the same farm and
+   not like a hosting company's error screen. Kept to the handful of tokens this
+   page actually uses. */
+:root{
+  --ink:#1E201A;
+  --leaf:#8EA822;
+  --leaf-lift:#B4CE3A;
+  --husk:#E4E2D3;
+  --husk-dim:#C6C4B4;
+  --display:"Barlow Condensed",system-ui,sans-serif;
+  --body:"Newsreader",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;padding:2rem;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1.3rem;text-align:center;
+  background:var(--ink);color:var(--husk);
+  font-family:var(--body);font-weight:300;line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+}
+.code{
+  font-family:var(--mono);font-size:.7rem;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--leaf-lift);margin:0;
+}
+h1{
+  font-family:var(--display);font-weight:600;letter-spacing:-.01em;
+  font-size:clamp(2.1rem,6vw,3.4rem);line-height:1.04;margin:0;max-width:18ch;
+}
+.en{color:var(--husk-dim);font-style:italic;margin:0;max-width:34ch}
+.home{
+  display:inline-block;margin-top:.6rem;text-decoration:none;
+  font-family:var(--mono);font-size:.78rem;letter-spacing:.1em;
+  text-transform:uppercase;font-weight:500;
+  padding:.9rem 1.5rem;border:1px solid var(--leaf);
+  background:var(--leaf);color:var(--ink);
+  transition:background .18s,border-color .18s;
+}
+.home:hover{background:var(--leaf-lift);border-color:var(--leaf-lift)}
+.home:focus-visible{outline:2px solid var(--leaf-lift);outline-offset:3px}
+</style>
+</head>
+<body>
+  <p class="code">Ralat 404</p>
+  <h1>Maaf, halaman ini tidak dijumpai.</h1>
+  <p class="en">Sorry, this page could not be found.</p>
+  <a class="home" href="/">Kembali ke laman utama</a>
+</body>
+</html>
