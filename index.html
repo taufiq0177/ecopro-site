@@ -471,6 +471,59 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;justify-content:space-
   #lb .lb-next{right:.35rem}
   #lb .lb-img{max-height:68vh}
 }
+/* ---------- summit announcement (highlight) ----------
+   Sits directly under the hero as the first thing below the fold. Framed in leaf
+   on the plain ink ground so it reads as news, not another ordinary section. */
+#sidang{padding-block:clamp(2.2rem,6vh,3.8rem)}
+.sidang-card{position:relative;border:1px solid var(--leaf);background:rgba(142,168,34,.07);
+             padding:clamp(1.6rem,4vw,2.6rem)}
+.sidang-tag{display:inline-block;margin:0 0 1.1rem;font-family:var(--mono);font-size:.64rem;
+            letter-spacing:.16em;text-transform:uppercase;background:var(--leaf);color:var(--ink);
+            font-weight:500;padding:.34rem .7rem}
+.sidang-card h2{max-width:24ch;margin-bottom:1.3rem}
+.sidang-body{display:grid;gap:clamp(1.6rem,4vw,2.6rem);grid-template-columns:1fr}
+@media(min-width:820px){.sidang-body{grid-template-columns:1.15fr .85fr;align-items:start}}
+.sidang-main p{margin:0 0 1.1rem;max-width:54ch}
+.sidang-main .eyebrow{margin-top:1.7rem}
+.sidang-main .chips{margin:0 0 1.6rem}
+/* darker fill seats the spec panel against the leaf tint, like .epbox does */
+.sidang-body .spec{background:rgba(20,22,16,.26)}
+
+/* ---------- starter kit (affiliate product: Kebun Rahsia) ---------- */
+.skit{background:var(--charcoal-2)}
+.skit .intro{max-width:58ch;color:var(--husk-dim);margin:0}
+.skit .chips{margin-top:1.4rem}
+
+.skit-lead{display:grid;gap:clamp(1.6rem,4vw,3rem);grid-template-columns:1fr;margin-top:2.2rem;align-items:start}
+@media(min-width:820px){.skit-lead{grid-template-columns:.85fr 1.15fr}}
+.skit-lead h3{font-size:1.15rem;margin:0 0 1rem}
+
+.skit-photo{margin:0;max-width:420px}
+.skit-photo img{width:100%;height:auto;border:1px solid rgba(228,226,211,.16);display:block}
+.skit-photo figcaption{font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;color:var(--husk-dim);margin-top:.65rem;line-height:1.5}
+
+.skit-incl{list-style:none;margin:0;padding:0;display:grid;gap:.72rem}
+.skit-incl li{position:relative;padding-left:1.6rem;font-size:.96rem;line-height:1.5;color:#D3D1C2}
+.skit-incl li::before{content:"";position:absolute;left:0;top:.62em;width:.5rem;height:.5rem;background:var(--leaf)}
+.skit-meta{margin:1.35rem 0 0;font-family:var(--mono);font-size:.74rem;letter-spacing:.04em;color:var(--husk-dim);line-height:1.6}
+.skit-meta b{color:var(--leaf-lift);font-weight:500}
+
+.skit-pkgs{margin:2.6rem 0 0;border-top:1px solid rgba(228,226,211,.2);padding-top:1.5rem}
+.skit-pkgs h3{font-size:1.15rem;margin:0 0 .3rem}
+.skit-pkgs .note{font-size:.9rem;color:var(--husk-dim);margin:0 0 1.2rem;max-width:56ch}
+.pkg{list-style:none;margin:0;padding:0;display:grid;gap:.8rem}
+.pkg li{display:grid;grid-template-columns:1fr auto;gap:.25rem 1rem;align-items:center;
+        border:1px solid rgba(228,226,211,.2);padding:1rem 1.2rem}
+.pkg .lab{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--leaf-lift);display:block}
+.pkg .desc{display:block;margin-top:.2rem;font-size:.94rem;color:var(--husk-dim);line-height:1.4}
+.pkg .price{font-family:var(--display);font-size:clamp(1.35rem,2.5vw,1.6rem);font-weight:600;color:var(--husk);white-space:nowrap;justify-self:end}
+
+.skit-cta{margin:2.6rem 0 0;border:1px solid var(--leaf);padding:clamp(1.3rem,3vw,2rem);display:grid;gap:1.4rem;grid-template-columns:1fr}
+@media(min-width:820px){.skit-cta{grid-template-columns:1.1fr .9fr;align-items:center}}
+.skit-cta h3{margin:0 0 .55rem;font-size:clamp(1.3rem,2.2vw,1.6rem)}
+.skit-cta .how{margin:0;font-size:.95rem;line-height:1.6;color:#D3D1C2}
+.skit-cta .pay{margin:1rem 0 0;font-family:var(--mono);font-size:.72rem;letter-spacing:.04em;color:var(--husk-dim)}
+
 html.js .reveal{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease}
 html.js .reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){html.js .reveal{opacity:1;transform:none;transition:none}}
@@ -506,6 +559,47 @@ html.js .reveal.in{opacity:1;transform:none}
       <span data-en="<b>25</b> industrial-training students hosted"><b>25</b> pelajar latihan industri</span>
       <span data-en="<b>2,000+</b> K2K course participants, USM 2014-2019"><b>2,000+</b> peserta kursus K2K, USM 2014-2019</span>
     </p>
+  </div>
+</section>
+
+<section id="sidang">
+  <div class="wrap reveal">
+    <div class="sidang-card">
+      <p class="sidang-tag" data-en="Upcoming event">Acara akan datang</p>
+      <h2 data-en="Our founder is speaking at the Nature-Based Solutions Asia Summit 2026.">Pengasas kami berucap di Nature-Based Solutions Asia Summit 2026.</h2>
+
+      <div class="sidang-body">
+        <div class="sidang-main">
+          <p data-en="Our founder, Dr. Mahamad Hakimi bin Ibrahim, a retired professor at the School of Industrial Technology, Universiti Sains Malaysia, will speak in one of the summit sessions.">Pengasas kami, Dr. Mahamad Hakimi bin Ibrahim, profesor bersara di Pusat Pengajian Teknologi Industri, Universiti Sains Malaysia, akan berucap dalam salah satu sesi sidang ini.</p>
+          <p data-en="It is the first Asian summit on nature-based solutions, bringing scientists and practitioners from many fields together to shape future solutions for a more regenerative Asia.">Ini sidang Asia pertama mengenai solusi berasaskan alam, mempertemukan saintis dan pengamal dari pelbagai bidang untuk membincangkan penyelesaian masa depan bagi Asia yang lebih regeneratif.</p>
+
+          <p class="eyebrow" data-en="His topics at the summit">Antara topik beliau di sidang</p>
+          <div class="chips">
+            <span data-en="Compost">Kompos</span>
+            <span data-en="Sustainable Waste Management">Pengurusan Sisa Lestari</span>
+            <span data-en="Sustainable Rice Intensification">Pengintensifan Padi Lestari</span>
+          </div>
+
+          <div class="actions">
+            <a class="btn btn-solid" href="https://www.nbs-asia-summit.com/" target="_blank" rel="noopener" data-en="Register for the summit">Daftar untuk sidang</a>
+            <a class="btn btn-ghost" href="https://www.nbs-asia-summit.com/nbs2026experts" target="_blank" rel="noopener" data-en="See the speaker line-up">Lihat senarai penceramah</a>
+          </div>
+        </div>
+
+        <div class="spec">
+          <dl>
+            <dt data-en="Summit">Sidang</dt>
+            <dd>Nature-Based Solutions Asia Summit 2026</dd>
+            <dt data-en="Dates">Tarikh</dt>
+            <dd>1-30 September 2026</dd>
+            <dt data-en="Access">Akses</dt>
+            <dd data-en="Virtual access">Akses maya</dd>
+            <dt data-en="Speaker">Penceramah</dt>
+            <dd>Dr. Mahamad Hakimi bin Ibrahim</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -689,6 +783,86 @@ html.js .reveal.in{opacity:1;transform:none}
           <a class="btn btn-solid" href="https://docs.google.com/forms/d/e/1FAIpQLSe4GlG7RgqtT9MqrEN6gm9RuCaVHHcS4JkqZ03fdifqq_uiPQ/viewform" target="_blank" rel="noopener" data-en="Booking form">Borang tempahan</a>
           <a class="btn btn-ghost" href="https://wa.me/60124455915?text=Salam%2C%20saya%20berminat%20untuk%20menempah%20kursus%20di%20Ecopro%20Training%20Centre.%0A%0AKursus%3A%20%0ABilangan%20peserta%3A%20%0ATarikh%20dicadangkan%3A%20" target="_blank" rel="noopener" data-en="Or WhatsApp us">Atau WhatsApp kami</a>
         </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BSFL Starter Kit. An affiliate product run by Kebun Rahsia, a fellow BSF grower
+     ETC recommends, placed right after the BSF course while it is fresh in mind.
+     ETC does not make, ship or take payment for this kit: the order button opens
+     Kebun Rahsia's own WhatsApp (a different number to ETC), which is intended. -->
+<section class="skit" id="starter-kit">
+  <div class="wrap reveal">
+    <p class="eyebrow" data-en="Start at home">Mula di rumah</p>
+    <h2 data-en="A starter kit to raise BSF yourself.">Kit untuk mula ternak BSF sendiri.</h2>
+    <p class="intro" data-en="After the BSF course, many people want to get going at home straight away. This BSFL Starter Kit is run by Kebun Rahsia, a fellow BSF grower we recommend. You order directly from them.">Selepas kursus BSF, ramai yang mahu terus mula di rumah. BSFL Starter Kit ini dikendalikan oleh Kebun Rahsia, rakan penternak BSF yang kami syorkan. Tempahan terus kepada mereka.</p>
+
+    <div class="chips">
+      <span data-en="Notes + video included">Nota + video disediakan</span>
+      <span data-en="WhatsApp guidance">Bimbingan WhatsApp</span>
+      <span data-en="Next-day post (Peninsular)">Pos next-day (Semenanjung)</span>
+    </div>
+
+    <div class="skit-lead">
+      <figure class="skit-photo">
+        <img src="assets/bsf-starter-kit.jpg" width="700" height="933" loading="lazy" decoding="async"
+             alt="BSFL Starter Kit Kebun Rahsia: khemah kelambu hijau dengan dulang kit di dalamnya."
+             data-en-alt="Kebun Rahsia BSFL Starter Kit: a green pop-up mesh tent with the kit tray inside.">
+        <figcaption data-en="The full BSFL Starter Kit, supplied by Kebun Rahsia.">BSFL Starter Kit penuh, dibekalkan oleh Kebun Rahsia.</figcaption>
+      </figure>
+      <div>
+        <h3 data-en="In the kit">Dalam kit</h3>
+        <ul class="skit-incl">
+          <li data-en="Notes and video guide">Nota dan Video Panduan</li>
+          <li data-en="Basic BSF farming equipment">Peralatan Asas Penternakan BSF</li>
+          <li data-en="BSF eggs (2 to 4 grams)">Telur BSF (2-4 gram)</li>
+          <li data-en="Postage (next-day delivery, Peninsular Malaysia)">Postage (Next Day Delivery SM)</li>
+          <li data-en="BSFL farmers community support group">Support Group Komuniti Penternak BSFL</li>
+          <li data-en="Guidance via WhatsApp">Bimbingan Melalui WhatsApp</li>
+        </ul>
+        <p class="skit-meta" data-en="<b>Posting:</b> twice a month. Dates to be announced."><b>Tarikh pos:</b> 2 kali sebulan. Tarikh akan dimaklumkan.</p>
+      </div>
+    </div>
+
+    <div class="skit-pkgs">
+      <h3 data-en="Starting cost (postage included)">Modal permulaan (pos termasuk)</h3>
+      <p class="note" data-en="Please choose one package.">Sila pilih satu pakej.</p>
+      <ul class="pkg">
+        <li>
+          <div>
+            <span class="lab" data-en="Package 1">Pakej 1</span>
+            <span class="desc">Basic</span>
+          </div>
+          <span class="price">RM 200</span>
+        </li>
+        <li>
+          <div>
+            <span class="lab" data-en="Package 2">Pakej 2</span>
+            <span class="desc" data-en="+ Mesh tent">+ Kelambu</span>
+          </div>
+          <span class="price">RM 250</span>
+        </li>
+        <li>
+          <div>
+            <span class="lab" data-en="Package 3">Pakej 3</span>
+            <span class="desc" data-en="+ Mesh tent + sieve">+ Kelambu + Penapis</span>
+          </div>
+          <span class="price">RM 350</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="skit-cta">
+      <div>
+        <h3 data-en="Order your kit">Tempah kit anda</h3>
+        <p class="how" data-en="Orders are handled directly by Kebun Rahsia. This button opens their own WhatsApp.">Tempahan dikendalikan terus oleh Kebun Rahsia. Butang ini membuka WhatsApp mereka sendiri.</p>
+      </div>
+      <div>
+        <div class="actions">
+          <a class="btn btn-solid" href="https://www.wasap.my/60137646564/KebunAbiBSFStarterKit" target="_blank" rel="noopener" data-en="Order on WhatsApp">Tempah di WhatsApp</a>
+        </div>
+        <p class="pay" data-en="Spay Later payments are also accepted.">Pembayaran melalui Spay Later juga diterima.</p>
       </div>
     </div>
   </div>
@@ -1145,7 +1319,7 @@ html.js .reveal.in{opacity:1;transform:none}
         <dt data-en="Address">Alamat</dt>
         <dd>Lot 8111, Lorong Ikat Setia,<br>Jalan Kurong Batang, KM 6,<br>Kampung Nesam, 01000 Kangar, Perlis<a class="maplink" href="https://maps.app.goo.gl/UwsfwPseYTQPK11X9" target="_blank" rel="noopener" data-en="View on Google Maps">Lihat di Google Maps</a></dd>
 
-        <dt>WhatsApp</dt>
+        <dt data-en="Contact us">Hubungi kami</dt>
         <dd><a href="https://wa.me/60124455915" target="_blank" rel="noopener">+60 12-445 5915</a></dd>
 
         <dt data-en="Email">E-mel</dt>
