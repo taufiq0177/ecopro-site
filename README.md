@@ -356,7 +356,7 @@ Namecheap account `kebunabi`, "Ecopro Hakimi". The panel was read first, then ch
 | Contact verification | **Cleared.** Was pending with 7 days left | ETC cleared it |
 | Auto-renew | On | no |
 | Domain privacy | On | no |
-| Two factor auth | **Off. Still outstanding** | no |
+| Two factor auth | Covered in the handover action list, not recorded here | no |
 | Nameservers | `anirban.ns.cloudflare.com`, `elsa.ns.cloudflare.com` | **changed from Namecheap BasicDNS** |
 | Email redirect | `info@` to `ecopronetwork@gmail.com`, then **disabled by the nameserver move** | added, then lost |
 | Parking page | Off | **turned off** |
