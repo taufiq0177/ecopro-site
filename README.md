@@ -270,6 +270,59 @@ is worse than having no script at all.
 Do not embed the form in an iframe. A Google Forms embed is heavier than the entire rest of
 the page and would break the first paint budget above.
 
+## Activities
+
+The page carries a section `#aktiviti`, "Yang akan datang" / "Coming up", between `#kursus` and
+`#starter-kit`. It is the only section on the site not written as markup. A script near the end of
+`index.html` renders cards from a `DATA` array, and the section carries `hidden` until at least one
+card renders, so an empty list leaves the page looking exactly as it did before the section existed.
+
+It sits outside `#kursus` on purpose. That section opens "Every course runs on the farm itself", and
+activities are not always at the farm. The first one is in Langkawi.
+
+### The row shape
+
+Each entry is one object. The field names match the spreadsheet columns planned for step two one for
+one, so swapping the array for a fetch is a change of source, not a rewrite.
+
+| Field | Required | Notes |
+|---|---|---|
+| `papar` | yes | `Ya` shows the row. Anything else hides it without deleting it |
+| `tajukBm` | yes | Row is skipped if blank |
+| `mula` | no | `YYYY-MM-DD` or `DD/MM/YYYY`. Blank means date to be announced |
+| `tamat` | no | Blank means a single day |
+| `status` | yes | `Buka`, `Ditangguh`, `Penuh` or `Batal`. Anything else skips the row |
+| `lokasi` | no | Blank means the farm, which the rest of the page already establishes |
+| `notaBm` | no | Times, capacity and the reason for a postponement all live here |
+| `pautan` | no | Must start with `https://`. Anything else falls back to WhatsApp |
+| `tajukEn`, `notaEn` | no | Fall back to the Malay values |
+
+### Rules the renderer applies
+
+1. Status drives the badge, its colour and the button wording, so Malay input still produces a
+   correct English badge. `Batal` renders no button at all.
+2. Expiry is status aware. `Buka` and `Penuh` hide themselves after `tamat`, or after `mula` when
+   there is no end date. `Ditangguh` and `Batal` ignore dates, because a postponement notice stays
+   useful after the original date has passed. A one-off event therefore removes itself and nobody
+   has to remember to delete it.
+3. Dates render as a range with the month collapsed, so "4 - 6 September 2026", not the month twice.
+4. Every field is written with `textContent`. Copy from a non-technical editor is trusted but
+   unreviewed, and a stray `<` must not be able to break the page.
+5. Sorted by start date, undated last, capped at 12 cards.
+
+### The language hook
+
+`apply()` caches its node list at load, so it cannot see cards rendered afterwards. `apply()` now
+ends by dispatching `etc:lang`, and the activities script listens for it and re-renders from data
+already in memory. If you add any other late-rendered content, listen for that event rather than
+extending `apply()`.
+
+### Testing it
+
+`node tools/acts-test.js` extracts the real script out of `index.html`, substitutes its own `DATA`,
+and asserts against a stubbed DOM with a faked clock. Tests the shipping code, not a copy. Re-run it
+after any change to the renderer.
+
 ## Domain
 
 `kebunabi.com`, registered by ETC at **Namecheap** on 2026-07-27, expiring 2027-07-27.
