@@ -492,8 +492,15 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;justify-content:space-
 
 /* ---------- activities (cards are built by the script at the end of the page) ---------- */
 .acts{display:flex;flex-wrap:wrap;gap:1.5rem;margin-top:2.2rem}
-.act{border:1px solid rgba(228,226,211,.2);padding:clamp(1.3rem,3vw,1.9rem);
+.act{--act-pad:clamp(1.3rem,3vw,1.9rem);
+     border:1px solid rgba(228,226,211,.2);padding:var(--act-pad);
      display:flex;flex-direction:column;flex:1 1 320px;max-width:520px}
+/* Full bleed to the card edge, and a fixed box so the card does not jump about while the
+   poster downloads. contain rather than cover, because a poster is mostly words and cropping
+   one to fit would cut off the very details it was made to carry. */
+.act-photo{margin:calc(var(--act-pad) * -1) calc(var(--act-pad) * -1) 1.3rem;
+           background:rgba(228,226,211,.05);overflow:hidden}
+.act-photo img{display:block;width:100%;aspect-ratio:4/5;object-fit:contain}
 .act-tag{align-self:flex-start;margin:0 0 1.1rem;font-family:var(--mono);font-size:.64rem;
          letter-spacing:.16em;text-transform:uppercase;font-weight:500;padding:.34rem .7rem;
          background:var(--leaf);color:var(--ink)}
@@ -1603,7 +1610,8 @@ html.js .reveal.in{opacity:1;transform:none}
     notaBm:  'nota (bm)',
     pautan:  'pautan',
     tajukEn: 'tajuk (en)',
-    notaEn:  'nota (en)'
+    notaEn:  'nota (en)',
+    poster:  'poster'
   };
 
   var DATA = [];
@@ -1701,6 +1709,26 @@ html.js .reveal.in{opacity:1;transform:none}
   function cut(v, n){ var t = String(v || '').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
   function pick(a, b){ return String(a || '').trim() || String(b || '').trim(); }
 
+  /* Google Drive hands out a link to a viewer PAGE, not to an image, so pasting one straight
+     into an img tag shows nothing at all. Turn the three shapes Drive produces into the one
+     address that actually serves the bytes, and let any other https link through untouched so
+     a poster hosted somewhere else still works.
+
+     Only https is accepted, which is what refuses javascript: and data:. This returns a string
+     and touches no DOM, so it can be read on its own and tested on its own. */
+  function posterUrl(v){
+    var s = String(v || '').trim();
+    if (!/^https:\/\//i.test(s)) return '';
+    if (/^https:\/\/(drive|docs)\.google\.com\//i.test(s)){
+      var m = s.match(/\/file\/d\/([-\w]{16,})/) ||
+              s.match(/[?&]id=([-\w]{16,})/) ||
+              s.match(/\/d\/([-\w]{16,})/);
+      if (!m) return '';
+      return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1200';
+    }
+    return s;
+  }
+
   function rows(){
     var now = today();
     return DATA.filter(function(r){
@@ -1729,12 +1757,34 @@ html.js .reveal.in{opacity:1;transform:none}
     var el = document.createElement('article');
     el.className = 'act act-' + st.key;
 
+    var title = pick(en ? r.tajukEn : r.tajukBm, r.tajukBm);
+
+    /* The poster goes above the words, because it is the thing ETC actually made and the thing
+       a visitor recognises. It is removed outright if it fails to load, which covers a deleted
+       file, a folder nobody ever made public, and a link typed by hand with a character
+       missing. In each of those the card falls back to exactly how it looked before posters
+       existed, rather than showing a broken image icon on a client site. */
+    var src = posterUrl(r.poster);
+    if (src){
+      var fig = document.createElement('figure');
+      fig.className = 'act-photo';
+      var img = document.createElement('img');
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.alt = 'Poster: ' + cut(title, 120);
+      img.addEventListener('error', function(){
+        if (fig.parentNode) fig.parentNode.removeChild(fig);
+      });
+      img.src = src;
+      fig.appendChild(img);
+      el.appendChild(fig);
+    }
+
     var tag = document.createElement('p');
     tag.className = 'act-tag';
     tag.textContent = en ? st.en : st.bm;
     el.appendChild(tag);
 
-    var title = pick(en ? r.tajukEn : r.tajukBm, r.tajukBm);
     var h = document.createElement('h3');
     h.textContent = cut(title, 120);
     el.appendChild(h);
@@ -1802,7 +1852,12 @@ html.js .reveal.in{opacity:1;transform:none}
   /* A published sheet is cached hard by the browser, and a plain reload or even
      cache: 'no-store' still served a stale copy in testing on 2026-09-01. Bucketing the URL by
      the minute is what actually works: within any given minute every visitor shares one cached
-     copy, and an edit made in the sheet reaches the site by the next minute. */
+     copy, and an edit made in the sheet reaches the site on the next minute boundary.
+
+     The bucket is the only delay this code controls. Google's own publishing lag sits on top of
+     it and is not constant: measured on 2026-09-01, adding a row appeared in the CSV in about 5
+     seconds while clearing a cell took 2 to 3 minutes. That is why ETC are told one to three
+     minutes rather than one. */
   var bust = SHEET + '&t=' + Math.floor(Date.now() / 60000);
 
   fetch(bust, stop ? { signal: stop.signal } : undefined)

@@ -132,6 +132,13 @@ def main():
     if "/spreadsheets/d/e/2PACX-" not in out:
         fail("the activities sheet URL is not a published-to-web link")
 
+    # Posters come from a Drive folder ETC uploads into. A share link points at a viewer
+    # PAGE, so the page has to rewrite it into the address that serves the actual bytes.
+    # Lose that rewrite and every poster silently stops appearing while the cards still
+    # render, which is exactly the kind of half-failure nobody reports.
+    if "drive.google.com/thumbnail?id=" not in out:
+        fail("the poster link rewrite is missing, so Drive posters would not render")
+
     # The search engine files have to be present, non-empty and actually about
     # this site. An empty robots.txt would be silently accepted by the upload.
     for name, needle in [("404.html", "Ralat 404"),

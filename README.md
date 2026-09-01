@@ -289,7 +289,8 @@ activities are not always at the farm. The first one is in Langkawi.
 | Published as | Comma separated values, **that one tab only**, auto republish on |
 | Read by | `index.html`, fetched at page load |
 | Owner | `taufiq0177@gmail.com`. `ecopronetwork@gmail.com` is a writer |
-| Rebuild from scratch | `tools/create-events-sheet.gs` |
+| Poster folder | Drive folder `1-ZIHKE2nq10RHIsp-p_lx6aHth-BN5tX`, `anyone with the link` can read |
+| Rebuild from scratch | `tools/create-events-sheet.gs`, and `tools/create-poster-folder.gs` |
 | Instructions for ETC | `tools/events-instructions.html` and the Malay PDF beside it |
 
 Publishing one named tab rather than the whole document is deliberate. It means a tab added to
@@ -314,6 +315,7 @@ reorder or add a column without taking the section down.
 | `Nota (BM)` | no | Times, capacity and the reason for a postponement all live here |
 | `Pautan` | no | Must start with `https://`. Anything else falls back to WhatsApp |
 | `Tajuk (EN)`, `Nota (EN)` | no | Fall back to the Malay values |
+| `Poster` | no | A link to an image, never an image. See below |
 
 ### Rules the renderer applies
 
@@ -331,6 +333,41 @@ reorder or add a column without taking the section down.
    unreviewed, and a stray `<` must not be able to break the page.
 5. Sorted by start date, undated last, capped at 12 cards.
 
+### Posters
+
+`Poster` holds a **link**, not a picture. An image pasted into a cell is not exported by a
+published sheet, and neither is `=IMAGE()`. Both arrive as an empty field, so both were ruled out.
+
+ETC uploads a poster into the public Drive folder above and pastes the file link into the column.
+Drive hands out a link to a viewer **page**, not to the image, so `posterUrl()` rewrites the three
+shapes Drive produces into `drive.google.com/thumbnail?id=...&sz=w1200`, which serves the bytes.
+Measured on 2026-09-01: that address returns `image/png` to an unauthenticated request for a file
+in the public folder, and returns `text/html`, a sign-in page, for a private one.
+
+Rules the rewrite follows:
+
+1. Only `https://` is accepted, which is what refuses `javascript:` and `data:`.
+2. A `drive.google.com` or `docs.google.com` link without a recognisable file id yields nothing
+   rather than a guess, so pasting the sheet's own URL produces no image instead of a broken one.
+3. Any other `https://` link is passed through untouched, so a poster hosted elsewhere still
+   works and the site is not welded to Drive.
+4. The image is `loading="lazy"`, and an `error` listener removes the whole `<figure>`. A deleted
+   file, a folder nobody made public and a mistyped link therefore all degrade to exactly the card
+   as it looked before posters existed, never a broken image icon.
+5. The box is `aspect-ratio: 4/5` with `object-fit: contain`, so nothing is cropped. A poster is
+   mostly words, and cropping one cuts off the detail it was made to carry. The fixed box also
+   stops the card jumping about while the image downloads.
+
+**The whole poster folder is public.** Files inherit the folder's permission, which is what makes
+uploading a poster a two tap job rather than a per file sharing chore, but it also means anything
+put in that folder is on the internet. The Malay instruction sheet says so in as many words.
+
+`tools/create-poster-folder.gs` rebuilds the folder. It uses the Drive **advanced service** rather
+than `DriveApp` on purpose: `DriveApp.createFolder` demands the full
+`https://www.googleapis.com/auth/drive` scope, which is too much to grant an unverified script on
+an account holding client work, while the advanced service honours `drive.file` and can only see
+what it created itself.
+
 ### The language hook
 
 `apply()` caches its node list at load, so it cannot see cards rendered afterwards. `apply()` now
@@ -343,8 +380,10 @@ extending `apply()`.
 `node tools/acts-test.js` extracts the real script out of `index.html`, stubs the sheet at the
 fetch boundary and asserts against a stubbed DOM with a faked clock. It tests the shipping code,
 not a copy, so it covers the CSV reader, the heading check, the expiry rule and the language swap.
-47 assertions, including a Google sign-in page arriving instead of data, a 404, a dead network,
-reordered columns, a note containing a comma, a quote and a line break, and a `javascript:` link.
+69 assertions, including a Google sign-in page arriving instead of data, a 404, a dead network,
+reordered columns, a note containing a comma, a quote and a line break, a `javascript:` link, each
+of the three Drive link shapes, a poster that fails to load, and a sheet with no `Poster` column
+at all.
 Re-run it after any change to the renderer.
 
 ### Two things that will bite
@@ -358,11 +397,23 @@ which is what the code does.
 **Renaming a tab does not change its gid**, so the published link survives a rename. Verified on
 the live sheet.
 
+**Publishing is not instant, and it is not consistent.** Measured on 2026-09-01 against the live
+sheet: adding a row reached the published CSV in about 5 seconds, but clearing a cell took roughly
+2 to 3 minutes, with a fresh cache busting parameter on every request, so the lag is Google's and
+not the browser's. The minute bucket in the fetch URL adds up to 60 seconds on top. ETC's
+instructions therefore say one to three minutes rather than one, because a person who is told
+"a minute" and sees nothing will edit the row again and make it worse.
+
 ### Ownership
 
-The sheet was created in `taufiq0177@gmail.com`. As of 2026-09-01,
-`ecopronetwork@gmail.com` is a **writer** on it, verified by reading the permissions back, so ETC
-can already add, change and remove activities. **Ownership has not moved yet.**
+The sheet and the poster folder were both created in `taufiq0177@gmail.com`. As of 2026-09-01,
+`ecopronetwork@gmail.com` is a **writer** on both, verified by reading the permissions back, so ETC
+can already add, change and remove activities and upload posters. **Ownership has not moved yet,
+for either object.**
+
+The folder grant was made with `sendNotificationEmail: false`, so it sent no mail. The earlier
+sheet grant went through a route with no such option, so Google did email `ecopronetwork@gmail.com`
+about the sheet.
 
 The final transfer follows the same route and the same traps as the booking form above: transfer
 ownership as a separate step, and do not use Apps Script for it, because `DriveApp` demands full

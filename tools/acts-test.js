@@ -10,8 +10,8 @@ const m = html.match(/<script>\n\/\* Activities\.[\s\S]*?<\/script>/);
 if (!m) { console.log('FAIL: could not find the activities script'); process.exit(1); }
 const src = m[0].replace(/^<script>/, '').replace(/<\/script>$/, '');
 
-const HEAD = ['Papar','Tajuk (BM)','Tarikh mula','Tarikh tamat','Status','Lokasi','Nota (BM)','Pautan','Tajuk (EN)','Nota (EN)'];
-const FIELD = ['papar','tajukBm','mula','tamat','status','lokasi','notaBm','pautan','tajukEn','notaEn'];
+const HEAD = ['Papar','Tajuk (BM)','Tarikh mula','Tarikh tamat','Status','Lokasi','Nota (BM)','Pautan','Tajuk (EN)','Nota (EN)','Poster'];
+const FIELD = ['papar','tajukBm','mula','tamat','status','lokasi','notaBm','pautan','tajukEn','notaEn','poster'];
 const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
 const toCsv = rows => [HEAD.map(q).join(',')]
   .concat(rows.map(r => FIELD.map(f => q(r[f])).join(',')))
@@ -20,16 +20,30 @@ const toCsv = rows => [HEAD.map(q).join(',')]
 // tiny DOM, enough to record what the real code builds
 function mkEl(tag){
   let text = '';
-  return { tag, className:'', children:[], attrs:{},
+  const attr = n => ({ set(v){ this.attrs[n] = v; }, get(){ return this.attrs[n]; } });
+  const el = { tag, className:'', children:[], attrs:{}, parentNode:null, listeners:{},
     // a real DOM drops every child when textContent is assigned, and render() relies on that
     get textContent(){ return text; },
     set textContent(v){ text = String(v); this.children.length = 0; },
-    appendChild(c){ this.children.push(c); },
+    appendChild(c){ c.parentNode = this; this.children.push(c); return c; },
+    // the renderer pulls a failed poster back out again, so removal has to be real here
+    removeChild(c){ const i = this.children.indexOf(c);
+                    if (i >= 0) this.children.splice(i, 1); c.parentNode = null; return c; },
+    addEventListener(n, fn){ (this.listeners[n] = this.listeners[n] || []).push(fn); },
+    fire(n){ (this.listeners[n] || []).forEach(fn => fn()); },
     querySelector(){ return null; },
-    set href(v){ this.attrs.href = v; }, get href(){ return this.attrs.href; },
-    set target(v){ this.attrs.target = v; }, set rel(v){ this.attrs.rel = v; },
     classList:{ add(){} } };
+  ['href','target','rel','src','alt','loading','decoding'].forEach(n => {
+    Object.defineProperty(el, n, {
+      set(v){ this.attrs[n] = v; }, get(){ return this.attrs[n]; }, configurable: true });
+  });
+  return el;
 }
+
+// the poster, if the renderer decided to build one
+const figOf = card => card.children.find(c => c.tag === 'figure');
+const imgOf = card => { const f = figOf(card); return f && f.children[0]; };
+const posterSrc = card => { const i = imgOf(card); return i && i.attrs.src; };
 
 // feed the script a body of CSV over a stubbed fetch and report what it rendered
 async function runCsv(body, lang, todayISO, opts){
@@ -158,6 +172,51 @@ r = await run([{papar:'Ya',tajukBm:'B',mula:'2026-12-01',status:'Buka'},{papar:'
 check('sorted by date, undated last', r.cards.map(c=>c.children[1].textContent).join('') === 'ABC', r.cards.map(c=>c.children[1].textContent).join(''));
 const many = Array.from({length:20}, (_,i)=>({papar:'Ya',tajukBm:'E'+i,mula:'2026-1'+(i%2)+'-01',status:'Buka'}));
 check('capped at 12 cards', (await run(many,'bm','2026-09-01')).cards.length === 12);
+
+console.log('\n11. posters');
+const POSTER = id => [{papar:'Ya',tajukBm:'Kursus BSF',tajukEn:'BSF Course',status:'Buka',mula:'2026-12-01',poster:id}];
+const DRIVE = 'https://drive.google.com/thumbnail?id=1761AYleYlDJJx5ZrWSakpXB5w8J6FohT&sz=w1200';
+
+r = await run(POSTER('https://drive.google.com/file/d/1761AYleYlDJJx5ZrWSakpXB5w8J6FohT/view?usp=drive_link'),'bm','2026-09-01');
+check('a Drive share link becomes a direct image URL', posterSrc(r.cards[0]) === DRIVE, posterSrc(r.cards[0]));
+check('the poster is the first thing in the card', r.cards[0].children[0].tag === 'figure');
+check('the status badge still follows it', r.cards[0].children[1].textContent === 'Buka');
+check('lazy loaded so it never blocks the page', imgOf(r.cards[0]).attrs.loading === 'lazy');
+check('decoded off the main thread', imgOf(r.cards[0]).attrs.decoding === 'async');
+check('alt text names the activity', imgOf(r.cards[0]).attrs.alt === 'Poster: Kursus BSF', imgOf(r.cards[0]).attrs.alt);
+
+r = await run(POSTER('https://drive.google.com/file/d/1761AYleYlDJJx5ZrWSakpXB5w8J6FohT/view'),'en','2026-09-01');
+check('alt text follows the language toggle', imgOf(r.cards[0]).attrs.alt === 'Poster: BSF Course', imgOf(r.cards[0]).attrs.alt);
+
+check('the open?id= form of a Drive link also works',
+  posterSrc((await run(POSTER('https://drive.google.com/open?id=1761AYleYlDJJx5ZrWSakpXB5w8J6FohT'),'bm','2026-09-01')).cards[0]) === DRIVE);
+check('the uc?export=view form also works',
+  posterSrc((await run(POSTER('https://drive.google.com/uc?export=view&id=1761AYleYlDJJx5ZrWSakpXB5w8J6FohT'),'bm','2026-09-01')).cards[0]) === DRIVE);
+check('a link with stray spaces around it still works',
+  posterSrc((await run(POSTER('  https://drive.google.com/file/d/1761AYleYlDJJx5ZrWSakpXB5w8J6FohT/view  '),'bm','2026-09-01')).cards[0]) === DRIVE);
+
+r = await run(POSTER('https://kebunabi.com/assets/poster.jpg'),'bm','2026-09-01');
+check('a poster hosted anywhere else is used as given', posterSrc(r.cards[0]) === 'https://kebunabi.com/assets/poster.jpg');
+
+const noPoster = async v => { const c = (await run(POSTER(v),'bm','2026-09-01')).cards[0]; return !figOf(c); };
+check('javascript: is refused', await noPoster('javascript:alert(1)'));
+check('data: is refused', await noPoster('data:image/svg+xml,<svg onload=alert(1)>'));
+check('plain http is refused', await noPoster('http://example.com/p.jpg'));
+check('a pasted sentence is refused', await noPoster('poster ada dalam Google Drive'));
+check('a Drive link with no file id in it is refused', await noPoster('https://drive.google.com/drive/my-drive'));
+check('a pasted SHEET link is refused rather than shown as an image', await noPoster('https://docs.google.com/spreadsheets/d/e/2PACX-1vRkh6/pub?output=csv'));
+check('a blank Poster cell leaves the card alone', await noPoster(''));
+
+r = await run(POSTER('https://drive.google.com/file/d/1761AYleYlDJJx5ZrWSakpXB5w8J6FohT/view'),'bm','2026-09-01');
+const card = r.cards[0];
+imgOf(card).fire('error');
+check('a poster that fails to load is removed entirely', !figOf(card));
+check('and the rest of the card survives it', card.children[0].textContent === 'Buka' && card.children[1].textContent === 'Kursus BSF');
+
+check('a sheet with no Poster column at all still renders',
+  (await runCsv('Papar,Tajuk (BM),Status\r\nYa,X,Buka\r\n','bm','2026-09-01')).cards.length === 1);
+check('and builds no poster for it',
+  !figOf((await runCsv('Papar,Tajuk (BM),Status\r\nYa,X,Buka\r\n','bm','2026-09-01')).cards[0]));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

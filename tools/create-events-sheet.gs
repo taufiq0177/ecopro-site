@@ -31,6 +31,12 @@
  * THE TAB IS PUBLIC. Anything typed into it can be read by anyone on the
  * internet. Never put a person's name, phone number, address or payment detail
  * in this file.
+ *
+ * THE POSTER COLUMN holds a link, not a picture. A picture pasted into a cell is
+ * not exported by a published sheet and never reaches the website, and neither is
+ * =IMAGE(). The link points at a file in the public Drive folder built by
+ * tools/create-poster-folder.gs. The website turns a Drive share link into a
+ * direct image address itself, so ETC can paste exactly what Drive gives them.
  */
 
 var TAB = 'Aktiviti';
@@ -45,12 +51,13 @@ var HEADINGS = [
   'Nota (BM)',
   'Pautan',
   'Tajuk (EN)',
-  'Nota (EN)'
+  'Nota (EN)',
+  'Poster'
 ];
 
 /* Column widths in pixels, in the same order as HEADINGS. The two note columns
    are wide because that is where the real writing goes. */
-var WIDTHS = [70, 220, 110, 110, 110, 180, 420, 200, 220, 420];
+var WIDTHS = [70, 220, 110, 110, 110, 180, 420, 200, 220, 420, 300];
 
 var PILIHAN_PAPAR  = ['Ya', 'Tidak'];
 var PILIHAN_STATUS = ['Buka', 'Ditangguh', 'Penuh', 'Batal'];
