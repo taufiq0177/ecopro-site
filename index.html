@@ -1799,7 +1799,13 @@ html.js .reveal.in{opacity:1;transform:none}
   var stop = null;
   try { stop = new AbortController(); setTimeout(function(){ stop.abort(); }, 6000); } catch (e) {}
 
-  fetch(SHEET, stop ? { signal: stop.signal } : undefined)
+  /* A published sheet is cached hard by the browser, and a plain reload or even
+     cache: 'no-store' still served a stale copy in testing on 2026-09-01. Bucketing the URL by
+     the minute is what actually works: within any given minute every visitor shares one cached
+     copy, and an edit made in the sheet reaches the site by the next minute. */
+  var bust = SHEET + '&t=' + Math.floor(Date.now() / 60000);
+
+  fetch(bust, stop ? { signal: stop.signal } : undefined)
     .then(function(res){ return res.ok ? res.text() : Promise.reject(res.status); })
     .then(function(text){
       var parsed = toRows(text);

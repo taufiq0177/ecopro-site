@@ -77,6 +77,8 @@ check('section shown', r.hidden === false);
 check('one card', r.cards.length === 1);
 console.log('       ' + dump(r.cards[0]).join('\n       '));
 check('fetches the published sheet over https', /^https:\/\/docs\.google\.com\/spreadsheets\/.*output=csv/.test(r.url), r.url);
+check('the URL is bucketed by the minute so a stale browser cache cannot hide an edit', /[?&]t=\d+/.test(r.url), r.url);
+check('two loads in the same minute share one cache key', (await run(tour,'bm','2026-09-01')).url === r.url);
 check('date range collapses the month', dump(r.cards[0]).some(x=>x.includes('4 - 6 September 2026')));
 check('badge is Malay Buka', r.cards[0].children[0].textContent === 'Buka');
 check('location chip shown', dump(r.cards[0]).some(x=>x.includes('Kampung Ewa, Langkawi')));
