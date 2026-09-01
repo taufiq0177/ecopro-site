@@ -42,6 +42,7 @@
   --husk:#E4E2D3;
   --husk-dim:#C6C4B4;
   --clay:#A8552F;
+  --clay-lift:#D98A5F;
   --paper-ink:#33362C;
 
   --display:"Barlow Condensed",system-ui,sans-serif;
@@ -489,6 +490,21 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;justify-content:space-
 /* darker fill seats the spec panel against the leaf tint, like .epbox does */
 .sidang-body .spec{background:rgba(20,22,16,.26)}
 
+/* ---------- activities (cards are built by the script at the end of the page) ---------- */
+.acts{display:flex;flex-wrap:wrap;gap:1.5rem;margin-top:2.2rem}
+.act{border:1px solid rgba(228,226,211,.2);padding:clamp(1.3rem,3vw,1.9rem);
+     display:flex;flex-direction:column;flex:1 1 320px;max-width:520px}
+.act-tag{align-self:flex-start;margin:0 0 1.1rem;font-family:var(--mono);font-size:.64rem;
+         letter-spacing:.16em;text-transform:uppercase;font-weight:500;padding:.34rem .7rem;
+         background:var(--leaf);color:var(--ink)}
+.act-tangguh .act-tag{background:var(--clay-lift);color:var(--ink)}
+.act-batal .act-tag,.act-penuh .act-tag{background:none;border:1px solid var(--husk-dim);color:var(--husk-dim)}
+.act h3{margin:0 0 .7rem;font-size:clamp(1.4rem,2.4vw,1.75rem);line-height:1.14}
+.act .chips{margin:0 0 .9rem}
+.act-note{margin:0 0 1.4rem;font-size:.96rem;line-height:1.55;color:#D3D1C2;max-width:46ch}
+.act .btn{margin-top:auto;align-self:flex-start}
+.act-batal h3,.act-batal .act-note{color:var(--husk-dim)}
+
 /* ---------- starter kit (affiliate product: Kebun Rahsia) ---------- */
 .skit{background:var(--charcoal-2)}
 .skit .intro{max-width:58ch;color:var(--husk-dim);margin:0}
@@ -785,6 +801,19 @@ html.js .reveal.in{opacity:1;transform:none}
         </div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- Upcoming activities. Every card is built by the script at the end of the page from one
+     data array, so that the same renderer can later read the list straight from a spreadsheet
+     ETC edits themselves. The section stays hidden unless at least one activity renders, so an
+     empty list leaves the page exactly as it was. Activities are not always at the farm, which
+     is why the heading avoids naming a place. -->
+<section id="aktiviti" hidden>
+  <div class="wrap reveal">
+    <p class="eyebrow" data-en="Activities">Aktiviti</p>
+    <h2 data-en="Coming up.">Yang akan datang.</h2>
+    <div class="acts"></div>
   </div>
 </section>
 
@@ -1386,6 +1415,7 @@ html.js .reveal.in{opacity:1;transform:none}
     document.documentElement.lang = (lang === 'bm') ? 'ms' : 'en';
     buttons.forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); });
     try { localStorage.setItem('etc-lang', lang); } catch (e) {}
+    document.dispatchEvent(new CustomEvent('etc:lang', { detail: lang }));
   }
 
   var saved = null;
@@ -1538,6 +1568,167 @@ html.js .reveal.in{opacity:1;transform:none}
     if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) show(dx < 0 ? at + 1 : at - 1);
     x0 = y0 = null;
   }, { passive: true });
+})();
+</script>
+<script>
+/* Activities. One renderer, two possible sources.
+
+   Today the list below is the source. Step two swaps DATA for a published Google Sheet that
+   ETC edits themselves, and nothing else in this file changes: the filtering, the expiry, the
+   date formatting and the language swap all stay exactly as they are.
+
+   Every field is written with textContent, never innerHTML, because this content is authored
+   by ETC rather than reviewed here and a stray angle bracket must not be able to break a page.
+*/
+(function(){
+  var sec = document.getElementById('aktiviti');
+  if (!sec) return;
+  var list = sec.querySelector('.acts');
+  var wrap = sec.querySelector('.wrap');
+
+  /* Field names match the spreadsheet columns one for one, on purpose. */
+  var DATA = [
+    {
+      papar: 'Ya',
+      tajukBm: 'Petani Ladies Tour',
+      tajukEn: 'Petani Ladies Tour',
+      mula: '2026-09-04',
+      tamat: '2026-09-06',
+      status: 'Buka',
+      lokasi: 'Kampung Ewa, Langkawi',
+      notaBm: 'Tanam padi, snek ringan dan jurulatih berpandu. 8.30 pagi hingga 10 pagi, dan 5 petang hingga 6.30 petang. 2 hingga 3 orang sahaja.',
+      notaEn: 'Rice planting, light snacks and a guided trainer. 8.30am to 10am, and 5pm to 6.30pm. 2 to 3 people only.',
+      pautan: ''
+    }
+  ];
+
+  var STATUS = {
+    'buka':      { key: 'buka',    bm: 'Buka',      en: 'Open',      cta: 'tempah' },
+    'ditangguh': { key: 'tangguh', bm: 'Ditangguh', en: 'Postponed', cta: 'tanya'  },
+    'penuh':     { key: 'penuh',   bm: 'Penuh',     en: 'Full',      cta: 'tanya'  },
+    'batal':     { key: 'batal',   bm: 'Batal',     en: 'Cancelled', cta: ''       }
+  };
+  var MONTHS = {
+    bm: ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'],
+    en: ['January','February','March','April','May','June','July','August','September','October','November','December']
+  };
+  var WA = 'https://wa.me/60124455915';
+
+  /* A spreadsheet exports the date as it is displayed, so accept the two forms it can arrive in
+     rather than trusting one of them. */
+  function parseDate(v){
+    if (!v) return null;
+    var s = String(v).trim(), m;
+    if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))) return new Date(+m[1], +m[2] - 1, +m[3]);
+    if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)))  return new Date(+m[3], +m[2] - 1, +m[1]);
+    return null;
+  }
+  function today(){ var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+
+  function range(a, b, lang){
+    if (!a) return '';
+    var M = MONTHS[lang] || MONTHS.bm;
+    var one = a.getDate() + ' ' + M[a.getMonth()] + ' ' + a.getFullYear();
+    if (!b || b.getTime() === a.getTime()) return one;
+    if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth())
+      return a.getDate() + ' - ' + b.getDate() + ' ' + M[b.getMonth()] + ' ' + b.getFullYear();
+    if (a.getFullYear() === b.getFullYear())
+      return a.getDate() + ' ' + M[a.getMonth()] + ' - ' + b.getDate() + ' ' + M[b.getMonth()] + ' ' + b.getFullYear();
+    return one + ' - ' + b.getDate() + ' ' + M[b.getMonth()] + ' ' + b.getFullYear();
+  }
+
+  function cut(v, n){ var t = String(v || '').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
+  function pick(a, b){ return String(a || '').trim() || String(b || '').trim(); }
+
+  function rows(){
+    var now = today();
+    return DATA.filter(function(r){
+      if (String(r.papar || '').trim().toLowerCase() !== 'ya') return false;
+      if (!String(r.tajukBm || '').trim()) return false;
+      var st = STATUS[String(r.status || '').trim().toLowerCase()];
+      if (!st) return false;
+      /* Measure expiry from the last day, so a tour does not vanish on its opening morning.
+         A postponed or cancelled notice ignores the date and stays until ETC hides it. */
+      var last = parseDate(r.tamat) || parseDate(r.mula);
+      if (last && (st.key === 'buka' || st.key === 'penuh') && last < now) return false;
+      return true;
+    }).sort(function(x, y){
+      var a = parseDate(x.mula), b = parseDate(y.mula);
+      if (a && b) return a - b;
+      if (a) return -1;
+      if (b) return 1;
+      return 0;
+    }).slice(0, 12);
+  }
+
+  function card(r, lang){
+    var en = (lang === 'en');
+    var st = STATUS[String(r.status).trim().toLowerCase()];
+    var el = document.createElement('article');
+    el.className = 'act act-' + st.key;
+
+    var tag = document.createElement('p');
+    tag.className = 'act-tag';
+    tag.textContent = en ? st.en : st.bm;
+    el.appendChild(tag);
+
+    var title = pick(en ? r.tajukEn : r.tajukBm, r.tajukBm);
+    var h = document.createElement('h3');
+    h.textContent = cut(title, 120);
+    el.appendChild(h);
+
+    var when = range(parseDate(r.mula), parseDate(r.tamat), lang);
+    var where = String(r.lokasi || '').trim();
+    if (when || where){
+      var chips = document.createElement('p');
+      chips.className = 'chips';
+      [when, where].forEach(function(t){
+        if (!t) return;
+        var span = document.createElement('span');
+        span.textContent = t;
+        chips.appendChild(span);
+      });
+      el.appendChild(chips);
+    }
+
+    var note = pick(en ? r.notaEn : r.notaBm, r.notaBm);
+    if (note){
+      var p = document.createElement('p');
+      p.className = 'act-note';
+      p.textContent = cut(note, 300);
+      el.appendChild(p);
+    }
+
+    /* A cancelled activity gets no button. Anything else falls back to the same WhatsApp
+       number the rest of the page already uses, with the activity named for us. */
+    if (st.cta){
+      var link = String(r.pautan || '').trim();
+      var a = document.createElement('a');
+      a.className = 'btn btn-solid';
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.href = /^https:\/\//.test(link) ? link : WA + '?text=' + encodeURIComponent(
+        (en ? 'Hello, I am interested in ' : 'Salam, saya berminat dengan ') +
+        title + (when ? ' (' + when + ')' : '') + '.');
+      a.textContent = (st.cta === 'tempah') ? (en ? 'Book' : 'Tempah') : (en ? 'Ask us' : 'Tanya kami');
+      el.appendChild(a);
+    }
+    return el;
+  }
+
+  function render(lang){
+    var data = rows();
+    list.textContent = '';
+    if (!data.length){ sec.hidden = true; return; }
+    data.forEach(function(r){ list.appendChild(card(r, lang)); });
+    sec.hidden = false;
+    if (wrap) wrap.classList.add('in');
+  }
+
+  var lang = 'bm';
+  try { if (localStorage.getItem('etc-lang') === 'en') lang = 'en'; } catch (e) {}
+  render(lang);
+  document.addEventListener('etc:lang', function(e){ render(e.detail); });
 })();
 </script>
 </body>
