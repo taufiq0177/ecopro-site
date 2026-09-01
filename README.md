@@ -280,27 +280,48 @@ card renders, so an empty list leaves the page looking exactly as it did before 
 It sits outside `#kursus` on purpose. That section opens "Every course runs on the farm itself", and
 activities are not always at the farm. The first one is in Langkawi.
 
+### Where the data lives
+
+| | |
+|---|---|
+| Spreadsheet | `Kebun Abi - Aktiviti`, id `1KI0Khhw8y2GgNs6KCSszxI1e8W0Szdxvnbv_1OSc81o` |
+| Tab | `Aktiviti`, gid `443134133` |
+| Published as | Comma separated values, **that one tab only**, auto republish on |
+| Read by | `index.html`, fetched at page load |
+| Owner | see "Ownership" below |
+| Rebuild from scratch | `tools/create-events-sheet.gs` |
+| Instructions for ETC | `tools/events-instructions.html` and the Malay PDF beside it |
+
+Publishing one named tab rather than the whole document is deliberate. It means a tab added to
+that file later is not automatically exposed to the internet.
+
+**The published tab is world readable.** That is how the site reads it. Nothing private may ever
+go in that file, and the Malay instruction sheet says so in as many words.
+
 ### The row shape
 
-Each entry is one object. The field names match the spreadsheet columns planned for step two one for
-one, so swapping the array for a fetch is a change of source, not a rewrite.
+One row is one activity. The renderer looks columns up **by heading, not by position**, so ETC can
+reorder or add a column without taking the section down.
 
 | Field | Required | Notes |
 |---|---|---|
-| `papar` | yes | `Ya` shows the row. Anything else hides it without deleting it |
-| `tajukBm` | yes | Row is skipped if blank |
-| `mula` | no | `YYYY-MM-DD` or `DD/MM/YYYY`. Blank means date to be announced |
-| `tamat` | no | Blank means a single day |
-| `status` | yes | `Buka`, `Ditangguh`, `Penuh` or `Batal`. Anything else skips the row |
-| `lokasi` | no | Blank means the farm, which the rest of the page already establishes |
-| `notaBm` | no | Times, capacity and the reason for a postponement all live here |
-| `pautan` | no | Must start with `https://`. Anything else falls back to WhatsApp |
-| `tajukEn`, `notaEn` | no | Fall back to the Malay values |
+| `Papar` | no | Blank or `Ya` shows the row. Only `Tidak` hides it, without deleting it |
+| `Tajuk (BM)` | yes | Row is skipped if blank |
+| `Tarikh mula` | no | `YYYY-MM-DD` or `DD/MM/YYYY`. Blank means date to be announced |
+| `Tarikh tamat` | no | Blank means a single day |
+| `Status` | no | Blank means `Buka`. Read loosely, see below |
+| `Lokasi` | no | Blank means the farm, which the rest of the page already establishes |
+| `Nota (BM)` | no | Times, capacity and the reason for a postponement all live here |
+| `Pautan` | no | Must start with `https://`. Anything else falls back to WhatsApp |
+| `Tajuk (EN)`, `Nota (EN)` | no | Fall back to the Malay values |
 
 ### Rules the renderer applies
 
 1. Status drives the badge, its colour and the button wording, so Malay input still produces a
-   correct English badge. `Batal` renders no button at all.
+   correct English badge. `Batal` renders no button at all. Status is read the way a person types
+   it: blank means open, matching is on the leading word so `Ditangguh 2 minggu` still reads as
+   postponed, and an unrecognised word still shows the activity rather than silently dropping
+   something ETC wrote.
 2. Expiry is status aware. `Buka` and `Penuh` hide themselves after `tamat`, or after `mula` when
    there is no end date. `Ditangguh` and `Batal` ignore dates, because a postponement notice stays
    useful after the original date has passed. A one-off event therefore removes itself and nobody
@@ -319,9 +340,31 @@ extending `apply()`.
 
 ### Testing it
 
-`node tools/acts-test.js` extracts the real script out of `index.html`, substitutes its own `DATA`,
-and asserts against a stubbed DOM with a faked clock. Tests the shipping code, not a copy. Re-run it
-after any change to the renderer.
+`node tools/acts-test.js` extracts the real script out of `index.html`, stubs the sheet at the
+fetch boundary and asserts against a stubbed DOM with a faked clock. It tests the shipping code,
+not a copy, so it covers the CSV reader, the heading check, the expiry rule and the language swap.
+47 assertions, including a Google sign-in page arriving instead of data, a 404, a dead network,
+reordered columns, a note containing a comma, a quote and a line break, and a `javascript:` link.
+Re-run it after any change to the renderer.
+
+### Two things that will bite
+
+**A published sheet is cached by the browser, and `cache: 'no-store'` does not fix it.** Measured
+on 2026-09-01: a row added to the sheet reached the published CSV in about 5 seconds, but a browser
+that had already loaded the page kept serving its cached copy. `no-store` still returned the stale
+body. What works is bucketing the URL by the minute, `&t=` plus `Math.floor(Date.now()/60000)`,
+which is what the code does.
+
+**Renaming a tab does not change its gid**, so the published link survives a rename. Verified on
+the live sheet.
+
+### Ownership
+
+The sheet was created in `taufiq0177@gmail.com` and is to be transferred to
+`ecopronetwork@gmail.com`, following the same route and the same traps as the booking form above:
+add the collaborator with *Notify people* unchecked, then transfer ownership as a separate step,
+and do not use Apps Script for the transfer. The published link survives the change of owner, so
+the site keeps working right through the handover.
 
 ## Domain
 
