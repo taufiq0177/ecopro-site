@@ -1,35 +1,65 @@
+/* Tests the activities renderer that actually ships.
+   The script is extracted out of index.html rather than copied, so this cannot drift from the
+   page. The sheet is stubbed at the fetch boundary, so the CSV reader, the header check, the
+   status reading, the expiry rule and the language swap are all exercised for real.
+   Run: node tools/acts-test.js */
 const fs = require('fs');
 const path = require('path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const m = html.match(/<script>\n\/\* Activities\.[\s\S]*?<\/script>/);
 if (!m) { console.log('FAIL: could not find the activities script'); process.exit(1); }
-let src = m[0].replace(/^<script>/, '').replace(/<\/script>$/, '');
+const src = m[0].replace(/^<script>/, '').replace(/<\/script>$/, '');
+
+const HEAD = ['Papar','Tajuk (BM)','Tarikh mula','Tarikh tamat','Status','Lokasi','Nota (BM)','Pautan','Tajuk (EN)','Nota (EN)'];
+const FIELD = ['papar','tajukBm','mula','tamat','status','lokasi','notaBm','pautan','tajukEn','notaEn'];
+const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+const toCsv = rows => [HEAD.map(q).join(',')]
+  .concat(rows.map(r => FIELD.map(f => q(r[f])).join(',')))
+  .join('\r\n') + '\r\n';
 
 // tiny DOM, enough to record what the real code builds
 function mkEl(tag){
-  return { tag, className:'', textContent:'', children:[], attrs:{},
+  let text = '';
+  return { tag, className:'', children:[], attrs:{},
+    // a real DOM drops every child when textContent is assigned, and render() relies on that
+    get textContent(){ return text; },
+    set textContent(v){ text = String(v); this.children.length = 0; },
     appendChild(c){ this.children.push(c); },
     querySelector(){ return null; },
     set href(v){ this.attrs.href = v; }, get href(){ return this.attrs.href; },
     set target(v){ this.attrs.target = v; }, set rel(v){ this.attrs.rel = v; },
     classList:{ add(){} } };
 }
-function run(dataLiteral, lang, todayISO){
+
+// feed the script a body of CSV over a stubbed fetch and report what it rendered
+async function runCsv(body, lang, todayISO, opts){
+  opts = opts || {};
   const list = mkEl('div'); const wrap = mkEl('div');
   const sec = { hidden:true, querySelector(s){ return s === '.acts' ? list : wrap; } };
-  const patched = src.replace(/var DATA = \[[\s\S]*?\n  \];/, 'var DATA = ' + dataLiteral + ';');
-  if (patched === src) throw new Error('DATA not substituted');
   const RealDate = Date;
   global.Date = class extends RealDate {
     constructor(...a){ if (!a.length) super(todayISO + 'T08:00:00'); else super(...a); }
     static now(){ return new RealDate(todayISO + 'T08:00:00').getTime(); }
   };
-  global.document = { getElementById:()=>sec, createElement:mkEl, addEventListener(){} };
+  let asked = null;
+  global.fetch = (url) => {
+    asked = url;
+    if (opts.reject) return Promise.reject(new Error('network'));
+    return Promise.resolve({ ok: opts.status ? opts.status < 400 : true, status: opts.status || 200,
+      text: () => Promise.resolve(body) });
+  };
+  const handlers = [];
+  global.document = { getElementById:()=>sec, createElement:mkEl,
+    addEventListener(n, fn){ handlers.push(fn); } };
   global.localStorage = { getItem:()=> lang === 'en' ? 'en' : 'bm' };
-  new Function(patched)();
+  new Function(src)();
+  for (let i = 0; i < 6; i++) await new Promise(r => setTimeout(r, 0));
   global.Date = RealDate;
-  return { hidden: sec.hidden, cards: list.children };
+  return { hidden: sec.hidden, cards: list.children, url: asked,
+    toggle: async (to) => { handlers.forEach(fn => fn({ detail: to })); await new Promise(r=>setTimeout(r,0)); return list.children; } };
 }
+const run = (rows, lang, todayISO) => runCsv(toCsv(rows), lang, todayISO);
+
 function dump(c){
   const txt = n => n.children.length ? n.children.map(x=>x.textContent).join(' | ') : n.textContent;
   return c.children.map(n => `${n.tag}.${n.className}="${txt(n)}"${n.attrs.href?' href='+n.attrs.href.slice(0,72):''}`);
@@ -37,54 +67,97 @@ function dump(c){
 let pass = 0, fail = 0;
 function check(label, cond, extra){ if (cond){ pass++; console.log('  PASS  ' + label); } else { fail++; console.log('  FAIL  ' + label + (extra?'\n        '+extra:'')); } }
 
-const tour = `[{papar:'Ya',tajukBm:'Petani Ladies Tour',tajukEn:'Petani Ladies Tour',mula:'2026-09-04',tamat:'2026-09-06',status:'Buka',lokasi:'Kampung Ewa, Langkawi',notaBm:'Nota BM',notaEn:'Note EN',pautan:''}]`;
+const tour = [{papar:'Ya',tajukBm:'Petani Ladies Tour',tajukEn:'Petani Ladies Tour',mula:'2026-09-04',tamat:'2026-09-06',status:'Buka',lokasi:'Kampung Ewa, Langkawi',notaBm:'Nota BM',notaEn:'Note EN',pautan:''}];
+
+(async () => {
 
 console.log('\n1. the real event, Malay, today 2026-09-01');
-let r = run(tour, 'bm', '2026-09-01');
+let r = await run(tour, 'bm', '2026-09-01');
 check('section shown', r.hidden === false);
 check('one card', r.cards.length === 1);
 console.log('       ' + dump(r.cards[0]).join('\n       '));
+check('fetches the published sheet over https', /^https:\/\/docs\.google\.com\/spreadsheets\/.*output=csv/.test(r.url), r.url);
 check('date range collapses the month', dump(r.cards[0]).some(x=>x.includes('4 - 6 September 2026')));
 check('badge is Malay Buka', r.cards[0].children[0].textContent === 'Buka');
+check('location chip shown', dump(r.cards[0]).some(x=>x.includes('Kampung Ewa, Langkawi')));
 
 console.log('\n2. same event in English');
-r = run(tour, 'en', '2026-09-01');
+r = await run(tour, 'en', '2026-09-01');
 check('badge is Open', r.cards[0].children[0].textContent === 'Open');
 check('note is English', dump(r.cards[0]).some(x=>x.includes('Note EN')));
 
-console.log('\n3. expiry');
-check('still shown on its LAST day (6 Sep)', run(tour,'bm','2026-09-06').cards.length === 1);
-check('gone the day after (7 Sep)', run(tour,'bm','2026-09-07').hidden === true);
-check('shown on opening morning (4 Sep)', run(tour,'bm','2026-09-04').cards.length === 1);
+console.log('\n3. language toggled AFTER the sheet resolves');
+r = await run(tour, 'bm', '2026-09-01');
+let after = await r.toggle('en');
+check('re-renders into English', after[0].children[0].textContent === 'Open', after[0].children[0].textContent);
+after = await r.toggle('bm');
+check('and back into Malay', after[0].children[0].textContent === 'Buka');
 
-console.log('\n4. postponed ignores the date, cancelled has no button');
-const past = (st) => `[{papar:'Ya',tajukBm:'X',mula:'2026-01-01',tamat:'2026-01-02',status:'${st}',notaBm:'n'}]`;
-check('Ditangguh survives a past date', run(past('Ditangguh'),'bm','2026-09-07').cards.length === 1);
-check('Batal survives a past date',     run(past('Batal'),'bm','2026-09-07').cards.length === 1);
-check('Buka does not',                  run(past('Buka'),'bm','2026-09-07').hidden === true);
-check('Batal renders no button', !run(past('Batal'),'bm','2026-09-07').cards[0].children.some(c=>c.tag==='a'));
-check('Ditangguh button says Tanya kami', run(past('Ditangguh'),'bm','2026-09-07').cards[0].children.some(c=>c.tag==='a'&&c.textContent==='Tanya kami'));
+console.log('\n4. expiry');
+check('still shown on its LAST day (6 Sep)', (await run(tour,'bm','2026-09-06')).cards.length === 1);
+check('gone the day after (7 Sep)', (await run(tour,'bm','2026-09-07')).hidden === true);
+check('shown on opening morning (4 Sep)', (await run(tour,'bm','2026-09-04')).cards.length === 1);
 
-console.log('\n5. hide, blanks and fallbacks');
-check('Papar=Tidak hides it', run(`[{papar:'Tidak',tajukBm:'X',status:'Buka'}]`,'bm','2026-09-01').hidden === true);
-check('blank title skipped',  run(`[{papar:'Ya',tajukBm:'',status:'Buka'}]`,'bm','2026-09-01').hidden === true);
-check('unknown status skipped', run(`[{papar:'Ya',tajukBm:'X',status:'Nonsense'}]`,'bm','2026-09-01').hidden === true);
-check('empty list hides section', run(`[]`,'bm','2026-09-01').hidden === true);
-r = run(`[{papar:'Ya',tajukBm:'Judul BM',status:'Buka'}]`,'en','2026-09-01');
+console.log('\n5. postponed ignores the date, cancelled has no button');
+const past = (st) => [{papar:'Ya',tajukBm:'X',mula:'2026-01-01',tamat:'2026-01-02',status:st,notaBm:'n'}];
+check('Ditangguh survives a past date', (await run(past('Ditangguh'),'bm','2026-09-07')).cards.length === 1);
+check('Batal survives a past date',     (await run(past('Batal'),'bm','2026-09-07')).cards.length === 1);
+check('Buka does not',                  (await run(past('Buka'),'bm','2026-09-07')).hidden === true);
+check('Batal renders no button', !(await run(past('Batal'),'bm','2026-09-07')).cards[0].children.some(c=>c.tag==='a'));
+check('Ditangguh button says Tanya kami', (await run(past('Ditangguh'),'bm','2026-09-07')).cards[0].children.some(c=>c.tag==='a'&&c.textContent==='Tanya kami'));
+
+console.log('\n6. status read the way a human types it');
+check('"Ditangguh 2 minggu" is still postponed', (await run([{papar:'Ya',tajukBm:'X',mula:'2026-01-01',status:'Ditangguh 2 minggu'}],'bm','2026-09-07')).cards.length === 1);
+check('"tangguh" lower case works', (await run([{papar:'Ya',tajukBm:'X',mula:'2026-01-01',status:'tangguh'}],'bm','2026-09-07')).cards.length === 1);
+check('"CANCELLED" is Batal', (await run([{papar:'Ya',tajukBm:'X',status:'CANCELLED'}],'bm','2026-09-01')).cards[0].children[0].textContent === 'Batal');
+r = await run([{papar:'Ya',tajukBm:'X',status:''}],'bm','2026-09-01');
+check('blank status defaults to Buka', r.cards[0].children[0].textContent === 'Buka');
+r = await run([{papar:'Ya',tajukBm:'X',status:'Nonsense'}],'bm','2026-09-01');
+check('unrecognised status still SHOWS the activity', r.cards.length === 1);
+
+console.log('\n7. hide, blanks and fallbacks');
+check('Papar=Tidak hides it', (await run([{papar:'Tidak',tajukBm:'X',status:'Buka'}],'bm','2026-09-01')).hidden === true);
+check('blank Papar still shows', (await run([{papar:'',tajukBm:'X',status:'Buka'}],'bm','2026-09-01')).cards.length === 1);
+check('blank title skipped',  (await run([{papar:'Ya',tajukBm:'',status:'Buka'}],'bm','2026-09-01')).hidden === true);
+check('empty sheet hides section', (await run([],'bm','2026-09-01')).hidden === true);
+r = await run([{papar:'Ya',tajukBm:'Judul BM',status:'Buka'}],'en','2026-09-01');
 check('English falls back to Malay title', r.cards[0].children[1].textContent === 'Judul BM');
 check('undated activity still shows', r.cards.length === 1);
 
-console.log('\n6. hostile input and locale');
-r = run(`[{papar:'Ya',tajukBm:'<img src=x onerror=alert(1)>',status:'Buka',notaBm:'a "quoted", comma'}]`,'bm','2026-09-01');
+console.log('\n8. hostile input and locale');
+r = await run([{papar:'Ya',tajukBm:'<img src=x onerror=alert(1)>',status:'Buka',notaBm:'a "quoted", comma'}],'bm','2026-09-01');
 check('markup stays literal text', r.cards[0].children[1].textContent === '<img src=x onerror=alert(1)>');
-r = run(`[{papar:'Ya',tajukBm:'X',mula:'04/09/2026',tamat:'06/09/2026',status:'Buka'}]`,'bm','2026-09-01');
+check('quotes and commas survive the CSV round trip', dump(r.cards[0]).some(x=>x.includes('a "quoted", comma')), dump(r.cards[0]).join(' '));
+r = await run([{papar:'Ya',tajukBm:'X',status:'Buka',notaBm:'line one\nline two'}],'bm','2026-09-01');
+check('a note with a line break does not split the row', r.cards.length === 1 && dump(r.cards[0]).some(x=>x.includes('line two')));
+r = await run([{papar:'Ya',tajukBm:'X',mula:'04/09/2026',tamat:'06/09/2026',status:'Buka'}],'bm','2026-09-01');
 check('DD/MM/YYYY parses as 4-6 Sept', dump(r.cards[0]).some(x=>x.includes('4 - 6 September 2026')));
-r = run(`[{papar:'Ya',tajukBm:'X',status:'Buka',pautan:'javascript:alert(1)'}]`,'bm','2026-09-01');
+r = await run([{papar:'Ya',tajukBm:'X',status:'Buka',pautan:'javascript:alert(1)'}],'bm','2026-09-01');
 check('javascript: link refused, falls back to WhatsApp', r.cards[0].children.find(c=>c.tag==='a').attrs.href.startsWith('https://wa.me/'));
+r = await run([{papar:'Ya',tajukBm:'X',status:'Buka',pautan:'https://instagram.com/p/abc'}],'bm','2026-09-01');
+check('an https link is used as the button', r.cards[0].children.find(c=>c.tag==='a').attrs.href === 'https://instagram.com/p/abc');
 
-console.log('\n7. sorting and cap');
-r = run(`[{papar:'Ya',tajukBm:'B',mula:'2026-12-01',status:'Buka'},{papar:'Ya',tajukBm:'A',mula:'2026-10-01',status:'Buka'},{papar:'Ya',tajukBm:'C',status:'Buka'}]`,'bm','2026-09-01');
+console.log('\n9. the sheet itself going wrong');
+check('a Google sign-in page is not parsed as data',
+  (await runCsv('<!DOCTYPE html><html><head><title>Sign in</title></head><body>Sign in</body></html>','bm','2026-09-01')).hidden === true);
+check('a renamed heading bails rather than rendering blanks',
+  (await runCsv('Show,Title,Start\r\nYes,X,2026-09-04\r\n','bm','2026-09-01')).hidden === true);
+check('a header-only sheet hides the section', (await runCsv(HEAD.join(',') + '\r\n','bm','2026-09-01')).hidden === true);
+check('an empty body hides the section', (await runCsv('','bm','2026-09-01')).hidden === true);
+check('a network failure hides the section', (await runCsv(toCsv(tour),'bm','2026-09-01',{reject:true})).hidden === true);
+check('a 404 hides the section', (await runCsv(toCsv(tour),'bm','2026-09-01',{status:404})).hidden === true);
+check('columns reordered by hand still work',
+  (await runCsv('Tajuk (BM),Status,Papar,Tarikh mula\r\nX,Buka,Ya,2026-12-01\r\n','bm','2026-09-01')).cards.length === 1);
+check('an extra column ETC adds is ignored, not fatal',
+  (await runCsv('Papar,Tajuk (BM),Status,Catatan peribadi\r\nYa,X,Buka,rahsia\r\n','bm','2026-09-01')).cards.length === 1);
+
+console.log('\n10. sorting and cap');
+r = await run([{papar:'Ya',tajukBm:'B',mula:'2026-12-01',status:'Buka'},{papar:'Ya',tajukBm:'A',mula:'2026-10-01',status:'Buka'},{papar:'Ya',tajukBm:'C',status:'Buka'}],'bm','2026-09-01');
 check('sorted by date, undated last', r.cards.map(c=>c.children[1].textContent).join('') === 'ABC', r.cards.map(c=>c.children[1].textContent).join(''));
+const many = Array.from({length:20}, (_,i)=>({papar:'Ya',tajukBm:'E'+i,mula:'2026-1'+(i%2)+'-01',status:'Buka'}));
+check('capped at 12 cards', (await run(many,'bm','2026-09-01')).cards.length === 12);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
+
+})();

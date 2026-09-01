@@ -124,6 +124,14 @@ def main():
     if out.count('<link rel="canonical" href="%s">' % LIVE) != 1:
         fail("canonical tag missing, duplicated, or still on the preview URL")
 
+    # The activities section is the only part of the page fed from outside the repo.
+    # If this URL is ever dropped or duplicated by an edit, the section silently stops
+    # working and the page looks fine, so the build refuses instead.
+    if out.count("output=csv") != 1:
+        fail("the published activities sheet URL is missing or duplicated")
+    if "/spreadsheets/d/e/2PACX-" not in out:
+        fail("the activities sheet URL is not a published-to-web link")
+
     # The search engine files have to be present, non-empty and actually about
     # this site. An empty robots.txt would be silently accepted by the upload.
     for name, needle in [("404.html", "Ralat 404"),

@@ -1571,11 +1571,14 @@ html.js .reveal.in{opacity:1;transform:none}
 })();
 </script>
 <script>
-/* Activities. One renderer, two possible sources.
+/* Activities. Rendered from a Google Sheet that ETC edits themselves.
 
-   Today the list below is the source. Step two swaps DATA for a published Google Sheet that
-   ETC edits themselves, and nothing else in this file changes: the filtering, the expiry, the
-   date formatting and the language swap all stay exactly as they are.
+   The sheet is published to the web as CSV, one named tab only, and fetched at runtime. Nothing
+   here needs a build step, an API key or a deploy, so adding, postponing or removing an activity
+   is something ETC does on their own in under a minute.
+
+   Every failure path leaves the page looking exactly as it did before this section existed: the
+   section carries hidden in the markup and is revealed only once a row has actually rendered.
 
    Every field is written with textContent, never innerHTML, because this content is authored
    by ETC rather than reviewed here and a stray angle bracket must not be able to break a page.
@@ -1586,21 +1589,24 @@ html.js .reveal.in{opacity:1;transform:none}
   var list = sec.querySelector('.acts');
   var wrap = sec.querySelector('.wrap');
 
-  /* Field names match the spreadsheet columns one for one, on purpose. */
-  var DATA = [
-    {
-      papar: 'Ya',
-      tajukBm: 'Petani Ladies Tour',
-      tajukEn: 'Petani Ladies Tour',
-      mula: '2026-09-04',
-      tamat: '2026-09-06',
-      status: 'Buka',
-      lokasi: 'Kampung Ewa, Langkawi',
-      notaBm: 'Tanam padi, snek ringan dan jurulatih berpandu. 8.30 pagi hingga 10 pagi, dan 5 petang hingga 6.30 petang. 2 hingga 3 orang sahaja.',
-      notaEn: 'Rice planting, light snacks and a guided trainer. 8.30am to 10am, and 5pm to 6.30pm. 2 to 3 people only.',
-      pautan: ''
-    }
-  ];
+  var SHEET = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRkh6IHcZEuGuw43RQJPR9gKH_wzZ94KyitPf0vNCWeU7_bGccbKoubw7JEHe1pkO60zJqosvX4Vlt1/pub?gid=443134133&single=true&output=csv';
+
+  /* Column headings, as they read in the sheet. Looked up by name rather than by position, so
+     ETC can move a column without taking the section down. */
+  var COL = {
+    papar:   'papar',
+    tajukBm: 'tajuk (bm)',
+    mula:    'tarikh mula',
+    tamat:   'tarikh tamat',
+    status:  'status',
+    lokasi:  'lokasi',
+    notaBm:  'nota (bm)',
+    pautan:  'pautan',
+    tajukEn: 'tajuk (en)',
+    notaEn:  'nota (en)'
+  };
+
+  var DATA = [];
 
   var STATUS = {
     'buka':      { key: 'buka',    bm: 'Buka',      en: 'Open',      cta: 'tempah' },
@@ -1613,6 +1619,61 @@ html.js .reveal.in{opacity:1;transform:none}
     en: ['January','February','March','April','May','June','July','August','September','October','November','December']
   };
   var WA = 'https://wa.me/60124455915';
+
+  /* Status is the one field that has to translate itself, so read it generously. A blank means
+     the ordinary case, an unrecognised word still shows the activity rather than silently losing
+     something ETC typed, and a longer phrase like "Ditangguh 2 minggu" still matches. */
+  function statusOf(r){
+    var v = String(r.status || '').trim().toLowerCase();
+    if (!v) return STATUS.buka;
+    if (v.indexOf('tangguh') === 0 || v.indexOf('ditangguh') === 0 || v.indexOf('postpon') === 0) return STATUS.ditangguh;
+    if (v.indexOf('batal') === 0 || v.indexOf('cancel') === 0) return STATUS.batal;
+    if (v.indexOf('penuh') === 0 || v.indexOf('full') === 0) return STATUS.penuh;
+    return STATUS.buka;
+  }
+
+  /* A real CSV reader, because a note can legitimately contain a comma, a quote or a line break
+     and splitting on commas would corrupt exactly the rows that matter most. */
+  function parseCsv(text){
+    var out = [], row = [], field = '', quoted = false, i = 0;
+    text = String(text).replace(/^\ufeff/, '');
+    while (i < text.length){
+      var c = text.charAt(i);
+      if (quoted){
+        if (c === '"'){
+          if (text.charAt(i + 1) === '"'){ field += '"'; i += 2; continue; }
+          quoted = false; i++; continue;
+        }
+        field += c; i++; continue;
+      }
+      if (c === '"'){ quoted = true; i++; continue; }
+      if (c === ','){ row.push(field); field = ''; i++; continue; }
+      if (c === '\r'){ i++; continue; }
+      if (c === '\n'){ row.push(field); out.push(row); row = []; field = ''; i++; continue; }
+      field += c; i++;
+    }
+    if (field !== '' || row.length){ row.push(field); out.push(row); }
+    return out;
+  }
+
+  function key(v){ return String(v || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+
+  /* Returns null when this does not look like the activities sheet at all, which is what stops a
+     Google sign-in page being read as data if the sheet is ever unpublished. */
+  function toRows(text){
+    var grid = parseCsv(text);
+    if (!grid.length) return null;
+    var head = grid[0].map(key), at = {};
+    Object.keys(COL).forEach(function(k){ at[k] = head.indexOf(COL[k]); });
+    if (at.tajukBm < 0 || at.papar < 0 || at.status < 0) return null;
+    return grid.slice(1).map(function(cells){
+      var r = {};
+      Object.keys(COL).forEach(function(k){
+        r[k] = at[k] >= 0 && at[k] < cells.length ? String(cells[at[k]] || '').trim() : '';
+      });
+      return r;
+    });
+  }
 
   /* A spreadsheet exports the date as it is displayed, so accept the two forms it can arrive in
      rather than trusting one of them. */
@@ -1643,10 +1704,11 @@ html.js .reveal.in{opacity:1;transform:none}
   function rows(){
     var now = today();
     return DATA.filter(function(r){
-      if (String(r.papar || '').trim().toLowerCase() !== 'ya') return false;
+      /* Blank shows. Only an explicit no hides a row, so a half-filled row is never lost by
+         accident and the hide is always something ETC chose. */
+      if (/^(tidak|no|false)$/.test(String(r.papar || '').trim().toLowerCase())) return false;
       if (!String(r.tajukBm || '').trim()) return false;
-      var st = STATUS[String(r.status || '').trim().toLowerCase()];
-      if (!st) return false;
+      var st = statusOf(r);
       /* Measure expiry from the last day, so a tour does not vanish on its opening morning.
          A postponed or cancelled notice ignores the date and stays until ETC hides it. */
       var last = parseDate(r.tamat) || parseDate(r.mula);
@@ -1663,7 +1725,7 @@ html.js .reveal.in{opacity:1;transform:none}
 
   function card(r, lang){
     var en = (lang === 'en');
-    var st = STATUS[String(r.status).trim().toLowerCase()];
+    var st = statusOf(r);
     var el = document.createElement('article');
     el.className = 'act act-' + st.key;
 
@@ -1727,8 +1789,25 @@ html.js .reveal.in{opacity:1;transform:none}
 
   var lang = 'bm';
   try { if (localStorage.getItem('etc-lang') === 'en') lang = 'en'; } catch (e) {}
-  render(lang);
-  document.addEventListener('etc:lang', function(e){ render(e.detail); });
+
+  /* The toggle re-renders from whatever is already in memory, so switching language after the
+     fetch has resolved costs nothing and switching it before simply renders nothing yet. */
+  document.addEventListener('etc:lang', function(e){ lang = e.detail; render(lang); });
+
+  /* A slow or unreachable sheet must not leave a request hanging, and must not show anything
+     other than the page as it is today. */
+  var stop = null;
+  try { stop = new AbortController(); setTimeout(function(){ stop.abort(); }, 6000); } catch (e) {}
+
+  fetch(SHEET, stop ? { signal: stop.signal } : undefined)
+    .then(function(res){ return res.ok ? res.text() : Promise.reject(res.status); })
+    .then(function(text){
+      var parsed = toRows(text);
+      if (!parsed) return;
+      DATA = parsed;
+      render(lang);
+    })
+    .catch(function(){ /* leave the section hidden, exactly as the page looked before it existed */ });
 })();
 </script>
 </body>
