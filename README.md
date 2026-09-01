@@ -288,7 +288,7 @@ activities are not always at the farm. The first one is in Langkawi.
 | Tab | `Aktiviti`, gid `443134133` |
 | Published as | Comma separated values, **that one tab only**, auto republish on |
 | Read by | `index.html`, fetched at page load |
-| Owner | see "Ownership" below |
+| Owner | `taufiq0177@gmail.com`. `ecopronetwork@gmail.com` is a writer |
 | Rebuild from scratch | `tools/create-events-sheet.gs` |
 | Instructions for ETC | `tools/events-instructions.html` and the Malay PDF beside it |
 
@@ -360,11 +360,19 @@ the live sheet.
 
 ### Ownership
 
-The sheet was created in `taufiq0177@gmail.com` and is to be transferred to
-`ecopronetwork@gmail.com`, following the same route and the same traps as the booking form above:
-add the collaborator with *Notify people* unchecked, then transfer ownership as a separate step,
-and do not use Apps Script for the transfer. The published link survives the change of owner, so
-the site keeps working right through the handover.
+The sheet was created in `taufiq0177@gmail.com`. As of 2026-09-01,
+`ecopronetwork@gmail.com` is a **writer** on it, verified by reading the permissions back, so ETC
+can already add, change and remove activities. **Ownership has not moved yet.**
+
+The final transfer follows the same route and the same traps as the booking form above: transfer
+ownership as a separate step, and do not use Apps Script for it, because `DriveApp` demands full
+Drive scope. The published link survives the change of owner, so the site keeps working right
+through the handover.
+
+**The Google sharing dialog does not work in Brave with Shields on.** It hangs on "Loading" and
+the console fills with `net::ERR_BLOCKED_BY_CLIENT`. The collaborator above was added through the
+Drive API instead. To use the dialog, turn Shields off for `drive.google.com` and
+`docs.google.com` first.
 
 ## Domain
 
