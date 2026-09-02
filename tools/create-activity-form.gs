@@ -120,10 +120,32 @@ function buatBorangAktiviti() {
 
   // Its own file, never the published activities sheet. See the header comment.
   var ss = SpreadsheetApp.create(NAMA_JAWAPAN);
+
+  /* Note which sheets existed BEFORE the form was linked, so the response sheet can be
+     identified as the one that appeared rather than guessed at. A new spreadsheet arrives
+     carrying an empty default sheet, and picking the wrong one of the two would leave the
+     summary quietly counting an empty range for ever. Google also names the response sheet
+     in the account's own language, so its name cannot be hard coded either. */
+  var sebelum = ss.getSheets().map(function(sh){ return sh.getName(); });
+
   form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
   SpreadsheetApp.flush();
 
-  var ringkasan = buatRingkasan(ss.getId());
+  var jawapan = null, sheets = ss.getSheets();
+  for (var i = 0; i < sheets.length; i++) {
+    if (sebelum.indexOf(sheets[i].getName()) < 0) { jawapan = sheets[i]; break; }
+  }
+  if (!jawapan) throw new Error('the form was linked but no new sheet appeared, so the ' +
+                                'summary cannot be pointed at the right place');
+
+  // the empty default sheet is clutter in a file ETC will open, and it is what the summary
+  // would have latched onto by mistake
+  sebelum.forEach(function(nama){
+    var sh = ss.getSheetByName(nama);
+    if (sh && sh.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(sh);
+  });
+
+  var ringkasan = buatRingkasan(ss.getId(), jawapan.getName());
 
   /* addEditor rather than the sharing dialog, because addEditor does not send a
      notification email and nothing here should mail anybody. Read back rather
@@ -154,19 +176,27 @@ function buatBorangAktiviti() {
  * has and how many people that adds up to. A formula rather than a script, so it
  * keeps itself current with no trigger to break and nothing to run again.
  *
- * Safe to run on its own if the response sheet did not exist yet when the form
- * was created. Pass the spreadsheet id.
+ * Pass the spreadsheet id and the response sheet's name. Run on its own with just
+ * the id and it will work it out, but only if exactly one sheet looks like the
+ * responses, and it throws rather than guessing wrong.
  */
-function buatRingkasan(idHamparan) {
+function buatRingkasan(idHamparan, namaJawapan) {
   var ss = SpreadsheetApp.openById(idHamparan);
 
-  // The response sheet is named by Google in the account's own language, so find
-  // it rather than guessing at 'Form Responses 1'.
-  var jawapan = null, sheets = ss.getSheets();
-  for (var i = 0; i < sheets.length; i++) {
-    if (sheets[i].getName() !== 'Ringkasan') { jawapan = sheets[i]; break; }
+  /* The caller passes the response sheet's real name, because it is the only place that can
+     know it for certain. Falling back to a guess here is what would make this fail silently,
+     so a missing sheet is an error rather than a shrug. */
+  var jawapan = namaJawapan ? ss.getSheetByName(namaJawapan) : null;
+  if (!jawapan) {
+    var kandidat = ss.getSheets().filter(function(sh){
+      return sh.getName() !== 'Ringkasan' && String(sh.getRange('A1').getValue()).length > 0;
+    });
+    if (kandidat.length !== 1) {
+      throw new Error('cannot tell which sheet holds the responses, found ' + kandidat.length +
+                      '. Pass its name: buatRingkasan(id, name)');
+    }
+    jawapan = kandidat[0];
   }
-  if (!jawapan) return 'no response sheet yet, run buatRingkasan(id) again later';
 
   var lama = ss.getSheetByName('Ringkasan');
   if (lama) ss.deleteSheet(lama);
