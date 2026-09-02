@@ -55,6 +55,7 @@
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{
   margin:0;
   background:var(--ink);
@@ -89,7 +90,9 @@ h3{font-size:1.42rem;letter-spacing:0}
   backdrop-filter:blur(10px);
   border-bottom:1px solid rgba(228,226,211,.1);
 }
-.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:.8rem}
+.topbar .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+               gap:.35rem 1rem;padding-block:.5rem}
+@media(min-width:1000px){.topbar .wrap{padding-block:.8rem}}
 .brand img{height:30px;width:auto}
 .langtoggle{display:flex;font-family:var(--mono);font-size:.72rem;letter-spacing:.1em}
 .langtoggle button{
@@ -100,6 +103,45 @@ h3{font-size:1.42rem;letter-spacing:0}
 .langtoggle button[aria-pressed="true"]{background:var(--leaf);border-color:var(--leaf);color:var(--ink);font-weight:500}
 .langtoggle button:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--leaf-lift);outline-offset:3px}
 html:not(.js) .langtoggle{display:none}
+
+/* ---------- section menu ----------
+   Sits between the logo and the language toggle on a wide screen and drops to its own row
+   underneath on a phone. The row scrolls sideways rather than folding into a hamburger: with
+   seven items, showing them costs less than hiding them, and it needs no script to open. */
+.mainnav{order:3;flex:1 0 100%;min-width:0}
+.mainnav ul{
+  position:relative;                 /* so a link measures its offset against the strip */
+  display:flex;gap:.3rem;margin:0;list-style:none;
+  overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;
+  /* Bleed out to the screen edge, so an item cut off by the edge is itself the hint that
+     there is more of the menu to the right. */
+  margin-inline:calc(var(--gut) * -1);padding:0 var(--gut);
+}
+.mainnav ul::-webkit-scrollbar{display:none}
+.mainnav li[hidden]{display:none}
+.mainnav a{
+  display:flex;align-items:center;min-height:44px;   /* thumb sized, this is the touch row */
+  padding:0 .55rem;border-bottom:2px solid transparent;
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--husk-dim);text-decoration:none;white-space:nowrap;
+}
+.mainnav a[aria-current]{color:var(--husk);border-bottom-color:var(--leaf)}
+/* A precise pointer does not need a 44px row, so tighten it there. Kept separate from the
+   hover rule on purpose: the reason for the tall row is the size of a fingertip, and the
+   reason for gating hover is that a touch screen leaves it stuck on after a tap. */
+@media(pointer:fine){ .mainnav a{min-height:0;padding-block:.4rem} }
+@media(hover:hover){ .mainnav a:hover{color:var(--husk)} }
+@media(min-width:1000px){
+  .mainnav{order:0;flex:0 1 auto}
+  .mainnav ul{margin-inline:0;padding:0}
+}
+
+/* The header is sticky, so an anchor has to stop short of it or the heading it jumps to lands
+   underneath the bar. The height is measured by script and written back into --topbar-h,
+   because it changes when the menu wraps to a second row and again when the language toggle
+   makes the words longer. The fallback below is the two-row phone height. */
+:root{--topbar-h:92px}
+main section[id],#top{scroll-margin-top:calc(var(--topbar-h) + 1rem)}
 
 /* ---------- hero ---------- */
 .hero{position:relative;isolation:isolate;padding-block:clamp(4rem,13vh,8rem) clamp(2.5rem,6vh,4rem)}
@@ -333,9 +375,11 @@ html.js .cycle.drawn .chev{transition:opacity .5s ease 1.5s;opacity:.75}
 .dl dd a{text-decoration:none;border-bottom:1px solid rgba(180,206,58,.5)}
 .dl dd a:hover{border-bottom-color:var(--leaf-lift)}
 .dl dd .sub{display:block;margin-top:.5rem;font-size:.86rem;line-height:1.5;color:var(--husk-dim)}
-/* inline-block, not block: it inherits the underline from .dl dd a, and a full
-   width block would drag that border right across the column. */
-.dl dd .maplink{display:inline-block;margin-top:.6rem;font-size:.86rem;color:var(--leaf-lift)}
+/* Its own line under the address, and only as wide as its own words. Plain inline-block let it
+   ride up onto the end of the last address line, and a plain block would drag the underline it
+   inherits from .dl dd a right across the column, where it reads as a rule rather than a link. */
+.dl dd .maplink{display:block;width:fit-content;max-width:100%;
+                margin-top:.7rem;font-size:.86rem;color:var(--leaf-lift)}
 .tbc{
   display:inline-block;font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;
   text-transform:uppercase;background:var(--clay);color:#fff;padding:.16rem .48rem;margin-left:.45rem;
@@ -559,6 +603,22 @@ html.js .reveal.in{opacity:1;transform:none}
 <header class="topbar">
   <div class="wrap">
     <a class="brand" href="#top" aria-label="Ecopro Training Centre - Kebun Abi"><img src="assets/logo-ecopro.png" alt="Ecopro Training Centre" width="546" height="130"></a>
+    <!-- One page, so every link is an anchor. Seven of the fourteen sections, picked as the
+         ones a first-time visitor arrives looking for. Activities is hidden here exactly as the
+         section itself is, and the script that reveals one reveals the other. -->
+    <nav class="mainnav" aria-labelledby="navlabel">
+      <span id="navlabel" class="sr" data-en="Page sections">Bahagian laman</span>
+      <ul>
+        <li><a href="#tentang" data-en="About">Tentang</a></li>
+        <li><a href="#kursus" data-en="Courses">Kursus</a></li>
+        <li hidden><a href="#aktiviti" data-en="Upcoming">Aktiviti</a></li>
+        <li><a href="#starter-kit" data-en="BSF kit">Kit BSF</a></li>
+        <li><a href="#galeri" data-en="Gallery">Galeri</a></li>
+        <li><a href="#kunjungan" data-en="Visit">Kunjungan</a></li>
+        <li><a href="#hubungi" data-en="Contact">Hubungi</a></li>
+      </ul>
+    </nav>
+
     <div class="langtoggle" role="group" aria-label="Bahasa / Language">
       <button type="button" data-lang="bm" aria-pressed="true">BM</button>
       <button type="button" data-lang="en" aria-pressed="false">EN</button>
@@ -1599,19 +1659,23 @@ html.js .reveal.in{opacity:1;transform:none}
   var SHEET = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRkh6IHcZEuGuw43RQJPR9gKH_wzZ94KyitPf0vNCWeU7_bGccbKoubw7JEHe1pkO60zJqosvX4Vlt1/pub?gid=443134133&single=true&output=csv';
 
   /* Column headings, as they read in the sheet. Looked up by name rather than by position, so
-     ETC can move a column without taking the section down. */
+     ETC can move a column without taking the section down.
+
+     Each entry is a list of names that are all accepted. That is what lets a column be renamed
+     in the sheet without the site going quiet in the gap before this file is uploaded again:
+     both the old name and the new one keep working. */
   var COL = {
-    papar:   'papar',
-    tajukBm: 'tajuk (bm)',
-    mula:    'tarikh mula',
-    tamat:   'tarikh tamat',
-    status:  'status',
-    lokasi:  'lokasi',
-    notaBm:  'nota (bm)',
-    pautan:  'pautan',
-    tajukEn: 'tajuk (en)',
-    notaEn:  'nota (en)',
-    poster:  'poster'
+    papar:   ['papar'],
+    tajukBm: ['tajuk (bm)'],
+    mula:    ['tarikh mula'],
+    tamat:   ['tarikh tamat'],
+    status:  ['status'],
+    lokasi:  ['lokasi'],
+    notaBm:  ['nota (bm)'],
+    pautan:  ['link', 'pautan'],
+    tajukEn: ['tajuk (en)'],
+    notaEn:  ['nota (en)'],
+    poster:  ['poster']
   };
 
   var DATA = [];
@@ -1627,6 +1691,16 @@ html.js .reveal.in{opacity:1;transform:none}
     en: ['January','February','March','April','May','June','July','August','September','October','November','December']
   };
   var WA = 'https://wa.me/60124455915';
+
+  /* Registration form for activities, and the entry id of its own "Aktiviti" question.
+     Prefilling that question is the whole point: a bare form link produces registrations that
+     do not say which event they are for, and with several activities running at once nobody
+     can tell them apart afterwards.
+
+     Left blank the Tempah button falls back to the WhatsApp message it used to send, so this
+     ships safely before the form exists and starts working the moment both values are filled. */
+  var FORM = '';
+  var FORM_ACT = '';
 
   /* Status is the one field that has to translate itself, so read it generously. A blank means
      the ordinary case, an unrecognised word still shows the activity rather than silently losing
@@ -1666,13 +1740,34 @@ html.js .reveal.in{opacity:1;transform:none}
 
   function key(v){ return String(v || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
 
+  /* A heading may carry a short description in brackets, so ETC can write
+     "Poster (Google Drive share link)" in the sheet and have the column still be found. Without
+     this the column is simply dropped while every card carries on rendering, which is the kind
+     of half failure nobody reports: the poster just never appears.
+
+     The bracket is required, so "Nota (BM)" can never be answered by "Nota (EN)", and every
+     exact name is tried before any description is considered. */
+  function colAt(head, names){
+    var i, j;
+    for (i = 0; i < names.length; i++){
+      j = head.indexOf(names[i]);
+      if (j >= 0) return j;
+    }
+    for (i = 0; i < names.length; i++){
+      for (j = 0; j < head.length; j++){
+        if (head[j].indexOf(names[i] + ' (') === 0) return j;
+      }
+    }
+    return -1;
+  }
+
   /* Returns null when this does not look like the activities sheet at all, which is what stops a
      Google sign-in page being read as data if the sheet is ever unpublished. */
   function toRows(text){
     var grid = parseCsv(text);
     if (!grid.length) return null;
     var head = grid[0].map(key), at = {};
-    Object.keys(COL).forEach(function(k){ at[k] = head.indexOf(COL[k]); });
+    Object.keys(COL).forEach(function(k){ at[k] = colAt(head, COL[k]); });
     if (at.tajukBm < 0 || at.papar < 0 || at.status < 0) return null;
     return grid.slice(1).map(function(cells){
       var r = {};
@@ -1751,6 +1846,28 @@ html.js .reveal.in{opacity:1;transform:none}
     }).slice(0, 12);
   }
 
+  /* Where the button goes, in order of precedence.
+
+     1. A Link typed into the sheet always wins. That is the manual override, and it is how one
+        activity can point at an Instagram post or a form of its own without a code change.
+     2. An activity that is open goes to the registration form, with the activity name and its
+        dates prefilled, so the registration that arrives says which event it belongs to.
+     3. Anything else goes to WhatsApp. A postponed or full activity means the visitor is asking
+        a question, not registering, and a registration form is the wrong thing to hand them.
+
+     Returns a string and touches no DOM, so it can be read and tested on its own. */
+  function ctaUrl(r, st, title, when, en){
+    var manual = String(r.pautan || '').trim();
+    if (/^https:\/\//i.test(manual)) return manual;
+    var label = title + (when ? ' (' + when + ')' : '');
+    if (st.cta === 'tempah' && FORM && FORM_ACT){
+      return FORM + (FORM.indexOf('?') < 0 ? '?' : '&') +
+             'usp=pp_url&' + encodeURIComponent(FORM_ACT) + '=' + encodeURIComponent(label);
+    }
+    return WA + '?text=' + encodeURIComponent(
+      (en ? 'Hello, I am interested in ' : 'Salam, saya berminat dengan ') + label + '.');
+  }
+
   function card(r, lang){
     var en = (lang === 'en');
     var st = statusOf(r);
@@ -1811,29 +1928,33 @@ html.js .reveal.in{opacity:1;transform:none}
       el.appendChild(p);
     }
 
-    /* A cancelled activity gets no button. Anything else falls back to the same WhatsApp
-       number the rest of the page already uses, with the activity named for us. */
+    /* A cancelled activity gets no button. Anything else gets one, and where it goes is
+       decided by ctaUrl below. */
     if (st.cta){
-      var link = String(r.pautan || '').trim();
       var a = document.createElement('a');
       a.className = 'btn btn-solid';
       a.target = '_blank';
       a.rel = 'noopener';
-      a.href = /^https:\/\//.test(link) ? link : WA + '?text=' + encodeURIComponent(
-        (en ? 'Hello, I am interested in ' : 'Salam, saya berminat dengan ') +
-        title + (when ? ' (' + when + ')' : '') + '.');
+      a.href = ctaUrl(r, st, title, when, en);
       a.textContent = (st.cta === 'tempah') ? (en ? 'Book' : 'Tempah') : (en ? 'Ask us' : 'Tanya kami');
       el.appendChild(a);
     }
     return el;
   }
 
+  /* The menu link has to follow the section it points at. Left showing while the section is
+     hidden it would be a link that scrolls nowhere, which reads as a broken page. */
+  var navLink = document.querySelector('.mainnav a[href="#aktiviti"]');
+  var navItem = navLink && navLink.parentNode;
+  function showLink(on){ if (navItem) navItem.hidden = !on; }
+
   function render(lang){
     var data = rows();
     list.textContent = '';
-    if (!data.length){ sec.hidden = true; return; }
+    if (!data.length){ sec.hidden = true; showLink(false); return; }
     data.forEach(function(r){ list.appendChild(card(r, lang)); });
     sec.hidden = false;
+    showLink(true);
     if (wrap) wrap.classList.add('in');
   }
 
@@ -1869,6 +1990,73 @@ html.js .reveal.in{opacity:1;transform:none}
       render(lang);
     })
     .catch(function(){ /* leave the section hidden, exactly as the page looked before it existed */ });
+})();
+</script>
+<script>
+/* Section menu. Two jobs, both optional extras on top of links that already work.
+
+   One, keep the sticky header's real height in --topbar-h, so a jump lands with the heading
+   below the bar rather than behind it. It is measured rather than guessed because the height
+   changes when the menu wraps to a second row, when the web font finally loads, and when the
+   language toggle makes the words longer.
+
+   Two, mark the section being read. With no JavaScript, or on a browser with no
+   IntersectionObserver, the links are still ordinary anchors and still jump. They just do not
+   light up, which costs nothing. */
+(function(){
+  var bar = document.querySelector('.topbar');
+  var nav = document.querySelector('.mainnav');
+  if (!bar || !nav) return;
+
+  var strip = nav.querySelector('ul');
+  var links = Array.prototype.slice.call(nav.querySelectorAll('a'));
+
+  function measure(){
+    document.documentElement.style.setProperty('--topbar-h', bar.offsetHeight + 'px');
+  }
+  measure();
+  window.addEventListener('resize', measure);
+  document.addEventListener('etc:lang', measure);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+
+  if (!('IntersectionObserver' in window)) return;
+
+  var targets = links.map(function(a){
+    return document.getElementById(a.getAttribute('href').slice(1));
+  });
+  var seen = [];
+
+  /* Nudges the strip itself and never the page. On a phone the active item is often scrolled
+     off the end of the row, and moving the page to reveal it would fight the reader. */
+  function keepInView(a){
+    if (!strip || strip.scrollWidth <= strip.clientWidth) return;
+    var l = a.offsetLeft, r = l + a.offsetWidth, pad = 16;
+    if (l < strip.scrollLeft) strip.scrollLeft = l - pad;
+    else if (r > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = r - strip.clientWidth + pad;
+  }
+
+  /* The menu is in document order, so the first section still in the band is the one being
+     read. Sections with no menu entry mark nothing, which is honest: you are not in any of
+     the seven. */
+  function mark(){
+    var i, current = -1;
+    for (i = 0; i < targets.length; i++){ if (seen[i]){ current = i; break; } }
+    links.forEach(function(a, n){
+      if (n === current) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    });
+    if (current >= 0) keepInView(links[current]);
+  }
+
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      var n = targets.indexOf(e.target);
+      if (n >= 0) seen[n] = e.isIntersecting;
+    });
+    mark();
+  }, { rootMargin: '-30% 0px -55% 0px', threshold: 0 });
+
+  targets.forEach(function(t){ if (t) io.observe(t); });
 })();
 </script>
 </body>

@@ -139,6 +139,20 @@ def main():
     if "drive.google.com/thumbnail?id=" not in out:
         fail("the poster link rewrite is missing, so Drive posters would not render")
 
+    # Every link in the section menu has to point at a section that exists. A menu item
+    # whose target id was renamed or removed still looks like a working link and simply
+    # scrolls nowhere, which is invisible to whoever made the edit.
+    nav = re.search(r'<nav class="mainnav".*?</nav>', out, re.S)
+    if not nav:
+        fail("the section menu is missing from the page")
+    anchors = re.findall(r'href="#([\w-]+)"', nav.group(0))
+    if len(anchors) < 5:
+        fail("the section menu has only %d links, which looks like an accident" % len(anchors))
+    ids = set(re.findall(r'\bid="([\w-]+)"', out))
+    dead = [a for a in anchors if a not in ids]
+    if dead:
+        fail("section menu points at ids that do not exist: %s" % ", ".join(dead))
+
     # The search engine files have to be present, non-empty and actually about
     # this site. An empty robots.txt would be silently accepted by the upload.
     for name, needle in [("404.html", "Ralat 404"),

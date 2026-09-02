@@ -41,6 +41,12 @@
 
 var TAB = 'Aktiviti';
 
+/* A heading may carry a short plain-English description in brackets, and several
+   do. The site matches on the part before the bracket, so the description is
+   there purely to answer the question ETC would otherwise have to ask. Adding,
+   changing or removing one of these descriptions cannot break the site.
+
+   'Link' rather than 'Pautan' because that is the word people actually use. */
 var HEADINGS = [
   'Papar',
   'Tajuk (BM)',
@@ -49,15 +55,16 @@ var HEADINGS = [
   'Status',
   'Lokasi',
   'Nota (BM)',
-  'Pautan',
+  'Link (ke mana butang kad pergi)',
   'Tajuk (EN)',
   'Nota (EN)',
-  'Poster'
+  'Poster (Google Drive share link)'
 ];
 
 /* Column widths in pixels, in the same order as HEADINGS. The two note columns
-   are wide because that is where the real writing goes. */
-var WIDTHS = [70, 220, 110, 110, 110, 180, 420, 200, 220, 420, 300];
+   are wide because that is where the real writing goes, and the two described
+   headings are wide enough to read their own description. */
+var WIDTHS = [70, 220, 110, 110, 110, 180, 420, 260, 220, 420, 320];
 
 var PILIHAN_PAPAR  = ['Ya', 'Tidak'];
 var PILIHAN_STATUS = ['Buka', 'Ditangguh', 'Penuh', 'Batal'];

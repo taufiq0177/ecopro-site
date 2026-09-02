@@ -90,6 +90,35 @@ Both languages sit side by side so they cannot drift apart.
 This ordering is deliberate: with JavaScript switched off or broken, the page still renders
 as a complete Malay site. Search engines see real text, not empty tags.
 
+## The section menu
+
+The header carries a menu of anchor links, added 2026-09-02. Seven of the fourteen sections, not
+all of them: `Tentang`, `Kursus`, `Aktiviti`, `Kit BSF`, `Galeri`, `Kunjungan`, `Hubungi`.
+
+Five things about it are load bearing.
+
+1. **They are plain anchors.** With JavaScript off they still jump. The script only adds the
+   underline that marks where you are.
+2. **It scrolls sideways on a phone rather than folding into a hamburger.** Seven items are few
+   enough that showing them beats hiding them, and a scroller needs nothing to open. The strip
+   bleeds to the screen edge on purpose, so an item cut off by the edge is itself the hint that
+   there is more to the right.
+3. **The `Aktiviti` item is hidden exactly as its section is.** The activities section is hidden
+   until a row renders, so the menu item is hidden with it by the same code. Otherwise it is a
+   link that scrolls nowhere.
+4. **The header is sticky, so anchors need an offset.** `--topbar-h` is measured at runtime and
+   written back by script, because the height changes when the menu wraps to a second row, when
+   the web font loads, and when the language toggle makes the words longer. The CSS fallback is
+   the two row phone height. Measured: the target heading lands 15 to 16px below the bar at 360,
+   768 and 1280.
+5. **Touch targets are 44px tall, tightened to a compact row only under `@media (pointer: fine)`.**
+   Gated on pointer rather than hover, because the reason for the tall row is the size of a
+   fingertip.
+
+The build refuses if a menu link points at an id that does not exist, or if the menu drops below
+five links. A dead anchor is invisible otherwise: the link still looks like a link and simply
+scrolls nowhere.
+
 ## Preview locally
 
 ```bash
@@ -313,9 +342,21 @@ reorder or add a column without taking the section down.
 | `Status` | no | Blank means `Buka`. Read loosely, see below |
 | `Lokasi` | no | Blank means the farm, which the rest of the page already establishes |
 | `Nota (BM)` | no | Times, capacity and the reason for a postponement all live here |
-| `Pautan` | no | Must start with `https://`. Anything else falls back to WhatsApp |
+| `Link` | no | Where the card's button goes. Must start with `https://`. Anything else, including blank, falls back to WhatsApp |
 | `Tajuk (EN)`, `Nota (EN)` | no | Fall back to the Malay values |
 | `Poster` | no | A link to an image, never an image. See below |
+
+A heading may carry a short description in brackets, and two of them do in the live sheet:
+`Link (ke mana butang kad pergi)` and `Poster (Google Drive share link)`. The renderer matches on
+the part before the bracket, so ETC can label their own columns without touching the site. The
+bracket is required for the loose match, so `Nota (EN)` can never be accepted as `Nota (BM)`, and
+an exact heading always beats a described one.
+
+`Link` was called `Pautan` until 2026-09-02. Both names are still accepted, which is what let the
+sheet be renamed without waiting for a new upload. **This is the failure mode to watch on this
+sheet.** Headings were matched exactly until 2026-09-02, so when `Poster` was renamed to
+`Poster (Google Drive share link)` the column was silently dropped: every card carried on
+rendering and no poster ever appeared. Nothing errored and nothing looked broken.
 
 ### Rules the renderer applies
 
@@ -380,7 +421,7 @@ extending `apply()`.
 `node tools/acts-test.js` extracts the real script out of `index.html`, stubs the sheet at the
 fetch boundary and asserts against a stubbed DOM with a faked clock. It tests the shipping code,
 not a copy, so it covers the CSV reader, the heading check, the expiry rule and the language swap.
-69 assertions, including a Google sign-in page arriving instead of data, a 404, a dead network,
+81 assertions, including a Google sign-in page arriving instead of data, a 404, a dead network,
 reordered columns, a note containing a comma, a quote and a line break, a `javascript:` link, each
 of the three Drive link shapes, a poster that fails to load, and a sheet with no `Poster` column
 at all.

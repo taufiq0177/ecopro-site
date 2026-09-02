@@ -10,7 +10,9 @@ const m = html.match(/<script>\n\/\* Activities\.[\s\S]*?<\/script>/);
 if (!m) { console.log('FAIL: could not find the activities script'); process.exit(1); }
 const src = m[0].replace(/^<script>/, '').replace(/<\/script>$/, '');
 
-const HEAD = ['Papar','Tajuk (BM)','Tarikh mula','Tarikh tamat','Status','Lokasi','Nota (BM)','Pautan','Tajuk (EN)','Nota (EN)','Poster'];
+const HEAD = ['Papar','Tajuk (BM)','Tarikh mula','Tarikh tamat','Status','Lokasi','Nota (BM)',
+              'Link (WhatsApp or web address)','Tajuk (EN)','Nota (EN)',
+              'Poster (Google Drive share link)'];
 const FIELD = ['papar','tajukBm','mula','tamat','status','lokasi','notaBm','pautan','tajukEn','notaEn','poster'];
 const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
 const toCsv = rows => [HEAD.map(q).join(',')]
@@ -63,13 +65,23 @@ async function runCsv(body, lang, todayISO, opts){
       text: () => Promise.resolve(body) });
   };
   const handlers = [];
+  // the menu link for the activities section, which the renderer shows and hides along with it
+  const navLi = mkEl('li'), navA = mkEl('a');
+  navLi.appendChild(navA); navLi.hidden = true;
   global.document = { getElementById:()=>sec, createElement:mkEl,
+    querySelector: (sel) => sel === '.mainnav a[href="#aktiviti"]' ? navA : null,
     addEventListener(n, fn){ handlers.push(fn); } };
   global.localStorage = { getItem:()=> lang === 'en' ? 'en' : 'bm' };
-  new Function(src)();
+  let code = src;
+  if (opts.form){
+    code = code.replace("var FORM = '';", "var FORM = " + JSON.stringify(opts.form) + ";")
+               .replace("var FORM_ACT = '';", "var FORM_ACT = " + JSON.stringify(opts.act) + ";");
+    if (code === src) throw new Error('the FORM constants are no longer where the test expects');
+  }
+  new Function(code)();
   for (let i = 0; i < 6; i++) await new Promise(r => setTimeout(r, 0));
   global.Date = RealDate;
-  return { hidden: sec.hidden, cards: list.children, url: asked,
+  return { hidden: sec.hidden, cards: list.children, url: asked, navLi: navLi,
     toggle: async (to) => { handlers.forEach(fn => fn({ detail: to })); await new Promise(r=>setTimeout(r,0)); return list.children; } };
 }
 const run = (rows, lang, todayISO) => runCsv(toCsv(rows), lang, todayISO);
@@ -217,6 +229,111 @@ check('a sheet with no Poster column at all still renders',
   (await runCsv('Papar,Tajuk (BM),Status\r\nYa,X,Buka\r\n','bm','2026-09-01')).cards.length === 1);
 check('and builds no poster for it',
   !figOf((await runCsv('Papar,Tajuk (BM),Status\r\nYa,X,Buka\r\n','bm','2026-09-01')).cards[0]));
+
+console.log('\n12. headings are matched loosely enough for ETC to label their own columns');
+const headed = (heads, cells) =>
+  heads.map(q).join(',') + '\r\n' + cells.map(q).join(',') + '\r\n';
+
+// the live sheet shape, already covered by every test above, plus the bare originals
+check('the original bare "Pautan" heading still works',
+  (await runCsv(headed(['Papar','Tajuk (BM)','Status','Pautan'],
+                       ['Ya','X','Buka','https://instagram.com/p/abc']),'bm','2026-09-01'))
+    .cards[0].children.find(c=>c.tag==='a').attrs.href === 'https://instagram.com/p/abc');
+
+check('the new bare "Link" heading works',
+  (await runCsv(headed(['Papar','Tajuk (BM)','Status','Link'],
+                       ['Ya','X','Buka','https://instagram.com/p/abc']),'bm','2026-09-01'))
+    .cards[0].children.find(c=>c.tag==='a').attrs.href === 'https://instagram.com/p/abc');
+
+check('"Link (WhatsApp or web address)" works',
+  (await runCsv(headed(['Papar','Tajuk (BM)','Status','Link (WhatsApp or web address)'],
+                       ['Ya','X','Buka','https://instagram.com/p/abc']),'bm','2026-09-01'))
+    .cards[0].children.find(c=>c.tag==='a').attrs.href === 'https://instagram.com/p/abc');
+
+check('the bare "Poster" heading still works',
+  posterSrc((await runCsv(headed(['Papar','Tajuk (BM)','Status','Poster'],
+    ['Ya','X','Buka','https://drive.google.com/file/d/1761AYleYlDJJx5ZrWSakpXB5w8J6FohT/view']),
+    'bm','2026-09-01')).cards[0]) === DRIVE);
+
+check('"Poster (Google Drive share link)" works, the heading that was silently dropped before',
+  posterSrc((await runCsv(headed(['Papar','Tajuk (BM)','Status','Poster (Google Drive share link)'],
+    ['Ya','X','Buka','https://drive.google.com/file/d/1761AYleYlDJJx5ZrWSakpXB5w8J6FohT/view']),
+    'bm','2026-09-01')).cards[0]) === DRIVE);
+
+check('a description without brackets is NOT taken for the column',
+  !figOf((await runCsv(headed(['Papar','Tajuk (BM)','Status','Poster notes'],
+    ['Ya','X','Buka','https://drive.google.com/file/d/1761AYleYlDJJx5ZrWSakpXB5w8J6FohT/view']),
+    'bm','2026-09-01')).cards[0]));
+
+check('an exact name beats a described one when the sheet somehow has both',
+  (await runCsv(headed(['Papar','Tajuk (BM)','Status','Link (old)','Link'],
+                       ['Ya','X','Buka','https://example.com/wrong','https://example.com/right']),
+    'bm','2026-09-01')).cards[0].children.find(c=>c.tag==='a').attrs.href === 'https://example.com/right');
+
+check('"Nota (EN)" is never accepted as "Nota (BM)"',
+  !dump((await runCsv(headed(['Papar','Tajuk (BM)','Status','Nota (EN)'],
+    ['Ya','X','Buka','EN only']),'bm','2026-09-01')).cards[0]).some(x=>x.includes('EN only')));
+
+check('a sheet whose title column is renamed beyond recognition is refused outright',
+  (await runCsv(headed(['Papar','Judul','Status'],['Ya','X','Buka']),'bm','2026-09-01')).hidden === true);
+
+console.log('\n13. the menu link follows the section');
+check('menu link is shown once a row renders',
+  (await run(tour,'bm','2026-09-01')).navLi.hidden === false);
+check('menu link is hidden when every row has expired',
+  (await run(tour,'bm','2026-09-07')).navLi.hidden === true);
+check('menu link is hidden when the sheet cannot be read',
+  (await runCsv('','bm','2026-09-01')).navLi.hidden === true);
+
+console.log('\n14. where the Book button goes');
+const FORMURL = 'https://docs.google.com/forms/d/e/1FAKE/viewform';
+const ACT = 'entry.123456';
+const withForm = (rows, lang, today) => runCsv(toCsv(rows), lang, today, { form: FORMURL, act: ACT });
+const hrefOf = c => { const a = c.children.find(x => x.tag === 'a'); return a && a.attrs.href; };
+
+// unconfigured: exactly the behaviour that shipped before, which is what makes it safe to
+// upload the page before the form is built
+r = await run(tour, 'bm', '2026-09-01');
+check('with no form configured the button still goes to WhatsApp',
+  hrefOf(r.cards[0]).startsWith('https://wa.me/60124455915?text='), hrefOf(r.cards[0]));
+
+r = await withForm(tour, 'bm', '2026-09-01');
+let href = hrefOf(r.cards[0]);
+check('an open activity goes to the registration form', href.startsWith(FORMURL + '?usp=pp_url&'), href);
+check('the form is told which event it is for',
+  decodeURIComponent(href.split(ACT + '=')[1]) === 'Petani Ladies Tour (4 - 6 September 2026)',
+  href);
+check('the dates travel with it, so two runs of one event are told apart',
+  href.includes(encodeURIComponent('4 - 6 September 2026')));
+
+r = await withForm(tour, 'en', '2026-09-01');
+check('the English card prefills the English date wording',
+  decodeURIComponent(hrefOf(r.cards[0]).split(ACT + '=')[1]).includes('September 2026'));
+
+// postponed and full are questions, not registrations
+const st = (s2) => [{papar:'Ya',tajukBm:'X',mula:'2026-09-04',status:s2,notaBm:'n'}];
+check('a postponed activity still goes to WhatsApp, not the form',
+  hrefOf((await withForm(st('Ditangguh'),'bm','2026-09-01')).cards[0]).startsWith('https://wa.me/'));
+check('a full activity still goes to WhatsApp, not the form',
+  hrefOf((await withForm(st('Penuh'),'bm','2026-09-01')).cards[0]).startsWith('https://wa.me/'));
+check('a cancelled activity still has no button at all',
+  !(await withForm(st('Batal'),'bm','2026-09-01')).cards[0].children.find(x => x.tag === 'a'));
+
+// the sheet keeps the last word
+check('a Link in the sheet overrides the form',
+  hrefOf((await runCsv(toCsv([{papar:'Ya',tajukBm:'X',mula:'2026-09-04',status:'Buka',
+    pautan:'https://instagram.com/p/abc'}]),'bm','2026-09-01',{form:FORMURL,act:ACT})).cards[0])
+    === 'https://instagram.com/p/abc');
+check('a junk Link does not override, it falls back to the form',
+  hrefOf((await runCsv(toCsv([{papar:'Ya',tajukBm:'X',mula:'2026-09-04',status:'Buka',
+    pautan:'javascript:alert(1)'}]),'bm','2026-09-01',{form:FORMURL,act:ACT})).cards[0])
+    .startsWith(FORMURL));
+check('an activity with no dates still names itself to the form',
+  decodeURIComponent(hrefOf((await withForm([{papar:'Ya',tajukBm:'Kelas BSF',status:'Buka'}],
+    'bm','2026-09-01')).cards[0]).split(ACT + '=')[1]) === 'Kelas BSF');
+check('a title with an ampersand survives the prefill',
+  hrefOf((await withForm([{papar:'Ya',tajukBm:'Padi & Ternak',status:'Buka'}],'bm','2026-09-01'))
+    .cards[0]).includes(encodeURIComponent('Padi & Ternak')));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
