@@ -73,10 +73,17 @@ async function runCsv(body, lang, todayISO, opts){
     addEventListener(n, fn){ handlers.push(fn); } };
   global.localStorage = { getItem:()=> lang === 'en' ? 'en' : 'bm' };
   let code = src;
+  if (opts.noForm){
+    code = code.replace(/var FORM = '[^']*';/, "var FORM = '';")
+               .replace(/var FORM_ACT = '[^']*';/, "var FORM_ACT = '';");
+  }
   if (opts.form){
-    code = code.replace("var FORM = '';", "var FORM = " + JSON.stringify(opts.form) + ";")
-               .replace("var FORM_ACT = '';", "var FORM_ACT = " + JSON.stringify(opts.act) + ";");
-    if (code === src) throw new Error('the FORM constants are no longer where the test expects');
+    code = code.replace(/var FORM = '[^']*';/, "var FORM = " + JSON.stringify(opts.form) + ";")
+               .replace(/var FORM_ACT = '[^']*';/, "var FORM_ACT = " + JSON.stringify(opts.act) + ";");
+    // a silent no-op here would test nothing at all, so refuse rather than pass
+    if (!code.includes(JSON.stringify(opts.form))) {
+      throw new Error('the FORM constants are no longer where the test expects');
+    }
   }
   new Function(code)();
   for (let i = 0; i < 6; i++) await new Promise(r => setTimeout(r, 0));
@@ -161,7 +168,9 @@ check('a note with a line break does not split the row', r.cards.length === 1 &&
 r = await run([{papar:'Ya',tajukBm:'X',mula:'04/09/2026',tamat:'06/09/2026',status:'Buka'}],'bm','2026-09-01');
 check('DD/MM/YYYY parses as 4-6 Sept', dump(r.cards[0]).some(x=>x.includes('4 - 6 September 2026')));
 r = await run([{papar:'Ya',tajukBm:'X',status:'Buka',pautan:'javascript:alert(1)'}],'bm','2026-09-01');
-check('javascript: link refused, falls back to WhatsApp', r.cards[0].children.find(c=>c.tag==='a').attrs.href.startsWith('https://wa.me/'));
+check('javascript: link refused, falls back to the registration form',
+  r.cards[0].children.find(c=>c.tag==='a').attrs.href.startsWith('https://docs.google.com/forms/'),
+  r.cards[0].children.find(c=>c.tag==='a').attrs.href);
 r = await run([{papar:'Ya',tajukBm:'X',status:'Buka',pautan:'https://instagram.com/p/abc'}],'bm','2026-09-01');
 check('an https link is used as the button', r.cards[0].children.find(c=>c.tag==='a').attrs.href === 'https://instagram.com/p/abc');
 
@@ -293,9 +302,17 @@ const hrefOf = c => { const a = c.children.find(x => x.tag === 'a'); return a &&
 
 // unconfigured: exactly the behaviour that shipped before, which is what makes it safe to
 // upload the page before the form is built
-r = await run(tour, 'bm', '2026-09-01');
-check('with no form configured the button still goes to WhatsApp',
+r = await runCsv(toCsv(tour), 'bm', '2026-09-01', { noForm: true });
+check('blank out the two constants and the button falls back to WhatsApp, as it shipped',
   hrefOf(r.cards[0]).startsWith('https://wa.me/60124455915?text='), hrefOf(r.cards[0]));
+
+// and the constants that actually ship are the real ones
+r = await run(tour, 'bm', '2026-09-01');
+check('the shipped page points at the real registration form',
+  hrefOf(r.cards[0]).startsWith('https://docs.google.com/forms/d/e/'), hrefOf(r.cards[0]));
+check('and names the event in it',
+  decodeURIComponent(hrefOf(r.cards[0])).includes('Petani Ladies Tour (4 - 6 September 2026)'),
+  hrefOf(r.cards[0]));
 
 r = await withForm(tour, 'bm', '2026-09-01');
 let href = hrefOf(r.cards[0]);

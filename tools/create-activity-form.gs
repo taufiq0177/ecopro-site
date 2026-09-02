@@ -9,9 +9,16 @@
  * HOW TO RUN
  *   1. Log in to the Google account that should OWN the form. That is
  *      ecopronetwork@gmail.com, not a personal account. The form lands in the
- *      Drive of whoever runs it, so running it as Ecopro is the whole point: it
- *      means Ecopro owns the registrations from day one, with no ownership
- *      handover to remember later.
+ *      Drive of whoever runs it, so running it as Ecopro means Ecopro owns the
+ *      registrations from day one, with no handover to remember later.
+ *
+ *      RUN AS ANYONE ELSE AND YOU TAKE ON A DEBT. The script shares both the
+ *      form and its answers to ETC as an editor, so they can see and use
+ *      everything immediately, but ETC's registrants are members of the public
+ *      and their names and phone numbers then sit in a personal Drive until
+ *      ownership is transferred. The script says so in the log when it happens.
+ *      On 2026-09-02 it was run this way on purpose, because the Ecopro login
+ *      was not to hand and the alternative was shipping nothing.
  *   2. Go to script.new
  *   3. Delete whatever is in the editor, paste this file in, save.
  *   4. Press Run. Approve the permission prompt.
@@ -48,6 +55,7 @@
  * details in the Nota column of the activities sheet, where they show on the card.
  */
 
+var AKAUN_ETC     = 'ecopronetwork@gmail.com';
 var NAMA_BORANG   = 'Pendaftaran Aktiviti - Ecopro Training Centre';
 var NAMA_JAWAPAN  = 'Pendaftaran Aktiviti (jawapan)';
 var TAJUK_AKTIVITI = 'Aktiviti';
@@ -116,6 +124,22 @@ function buatBorangAktiviti() {
   SpreadsheetApp.flush();
 
   var ringkasan = buatRingkasan(ss.getId());
+
+  /* addEditor rather than the sharing dialog, because addEditor does not send a
+     notification email and nothing here should mail anybody. Read back rather
+     than trusting the call: a share that silently did nothing looks identical to
+     one that worked. */
+  var pemilik = Session.getEffectiveUser().getEmail();
+  if (pemilik !== AKAUN_ETC) {
+    form.addEditor(AKAUN_ETC);
+    ss.addEditor(AKAUN_ETC);
+    Logger.log('WARNING: this ran as ' + pemilik + ', not ' + AKAUN_ETC + '.');
+    Logger.log('WARNING: ETC can edit both, but ' + pemilik + ' still OWNS the ' +
+               'registrations. Transfer ownership of the form AND the answers ' +
+               'spreadsheet to ' + AKAUN_ETC + ' when that login is to hand.');
+  }
+  Logger.log('form editors now: ' + form.getEditors().map(function(u){ return u.getEmail(); }).join(', '));
+  Logger.log('answers editors now: ' + ss.getEditors().map(function(u){ return u.getEmail(); }).join(', '));
 
   Logger.log('LIVE URL, this is the FORM value for index.html: ' + form.getPublishedUrl());
   Logger.log('EDIT URL, keep this one private: ' + form.getEditUrl());

@@ -421,24 +421,48 @@ Decided by `ctaUrl()`, in this order.
    activity means the visitor is asking a question, not registering, and handing them a
    registration form would be the wrong answer.
 
-Two constants near the top of the activities script control this:
+Two constants near the top of the activities script control this, live since 2026-09-02:
 
 ```js
-var FORM     = '';   // the form's published URL
-var FORM_ACT = '';   // the entry id of its Aktiviti question
+var FORM     = 'https://docs.google.com/forms/d/e/1FAIpQLSeDn3Ik-v7ImJJDPC_4LSUu1Gk7PtzWmzLdkURqwQYiPCifLA/viewform';
+var FORM_ACT = 'entry.1756381348';
 ```
 
 **Both blank means the Book button falls back to WhatsApp**, which is exactly what it did before
-the form existed. That is deliberate: the routing could ship before the form did.
+the form existed. That is deliberate: the routing shipped before the form did, and the test suite
+still proves that fallback by blanking the two constants.
+
+| Thing | Where |
+|---|---|
+| Form, public | `.../forms/d/e/1FAIpQLSeDn3Ik-v7ImJJDPC_4LSUu1Gk7PtzWmzLdkURqwQYiPCifLA/viewform` |
+| Form, edit | `docs.google.com/forms/d/1Q-jrsUz7VaLugq8nddsEgFrrN3jjkUTVMhCfjps2BnM/edit` |
+| Answers | `docs.google.com/spreadsheets/d/1PlVIyEJZYF8UBvnoZmiiYlzdfQ3knboMBSMmmNeVJoY/edit` |
+| Summary tab | same file, `#gid=943701826`, counts registrations and people per activity |
+| `Aktiviti` question | `entry.1756381348`, first on the form, short text |
+
+Proven end to end on 2026-09-02: the Book button on the live site opens the form carrying
+`Petani Ladies Tour (4 - 6 September 2026)`, and the form page returns it in `partialResponse`
+with `data-is-prepopulated="true"`. Negative control: the same form without the parameter carries
+the name zero times.
 
 The prefill is the entire point. A bare form link produces registrations that do not say which
 event they belong to, and with several activities running at once nobody can tell them apart
 afterwards. The dates travel with the name, so two runs of the same event are also told apart.
 
-`tools/create-activity-form.gs` builds the form. **It must be run while logged in as
+`tools/create-activity-form.gs` builds the form. **It should be run while logged in as
 `ecopronetwork@gmail.com`**, because the form lands in the Drive of whoever runs it and
 registrations carry members of the public's names and phone numbers. Those belong in ETC's
 account, not in a personal one.
+
+**It was not.** On 2026-09-02 the Ecopro Google login was not to hand, so it was run as
+`taufiq0177@gmail.com` on Taufiq's explicit instruction, and the script shared both the form and
+the answers file to `ecopronetwork@gmail.com` as an editor. Read back from the API, both now list
+`ecopronetwork@gmail.com, taufiq0177@gmail.com` as editors, so ETC can use everything today.
+
+**Ownership of the form and the answers spreadsheet still sits with `taufiq0177@gmail.com`, and
+those answers are third parties' names and phone numbers.** That is now three objects waiting on
+the same transfer, alongside the activities sheet and the poster folder. The script prints the
+warning itself whenever it is run by anyone but ETC, so this cannot be done quietly by accident.
 
 The form writes into **its own separate spreadsheet**, created by the same script. This is not a
 detail. The activities sheet has a tab published to the public web, and one wrong click on
@@ -457,7 +481,7 @@ extending `apply()`.
 `node tools/acts-test.js` extracts the real script out of `index.html`, stubs the sheet at the
 fetch boundary and asserts against a stubbed DOM with a faked clock. It tests the shipping code,
 not a copy, so it covers the CSV reader, the heading check, the expiry rule and the language swap.
-81 assertions, including a Google sign-in page arriving instead of data, a 404, a dead network,
+95 assertions, including a Google sign-in page arriving instead of data, a 404, a dead network,
 reordered columns, a note containing a comma, a quote and a line break, a `javascript:` link, each
 of the three Drive link shapes, a poster that fails to load, and a sheet with no `Poster` column
 at all.
