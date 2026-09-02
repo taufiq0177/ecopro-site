@@ -1661,21 +1661,31 @@ html.js .reveal.in{opacity:1;transform:none}
   /* Column headings, as they read in the sheet. Looked up by name rather than by position, so
      ETC can move a column without taking the section down.
 
-     Each entry is a list of names that are all accepted. That is what lets a column be renamed
-     in the sheet without the site going quiet in the gap before this file is uploaded again:
-     both the old name and the new one keep working. */
+     Every entry lists the names that are accepted, in both languages, because the sheet belongs
+     to ETC and they rename its headings to whatever reads clearly to them. On 2026-09-02 five
+     headings were renamed at once, "Papar" became "Display on site?" among them, and because
+     Papar is one of the three required columns the whole section went quiet. Nobody typed
+     anything wrong. The names simply were not on this list.
+
+     ORDER MATTERS. Fields are claimed in the order written here and a column can only be claimed
+     once, so the specific names are resolved before the loose ones. "Poster" is settled before
+     "Link" precisely because a poster heading that mentions a share link would otherwise answer
+     to "link". Add new spellings to a list, never a looser rule. */
   var COL = {
-    papar:   ['papar'],
-    tajukBm: ['tajuk (bm)'],
-    mula:    ['tarikh mula'],
-    tamat:   ['tarikh tamat'],
-    status:  ['status'],
-    lokasi:  ['lokasi'],
-    notaBm:  ['nota (bm)'],
-    pautan:  ['link', 'pautan'],
-    tajukEn: ['tajuk (en)'],
-    notaEn:  ['nota (en)'],
-    poster:  ['poster']
+    status:  { names: ['status', 'keadaan'] },
+    papar:   { names: ['papar', 'paparkan', 'display on site', 'display', 'show on site', 'show'] },
+    mula:    { names: ['tarikh mula', 'start date', 'date start', 'mula', 'start'] },
+    tamat:   { names: ['tarikh tamat', 'tarikh akhir', 'end date', 'date end', 'tamat', 'end'] },
+    lokasi:  { names: ['lokasi', 'location', 'tempat', 'venue', 'place'] },
+    poster:  { names: ['poster', 'gambar', 'foto', 'image', 'photo', 'picture'] },
+    /* The two languages are told apart by the (BM) or (EN) tag on the heading. A heading with no
+       tag at all is treated as the Malay one, because Malay is the language the sheet is written
+       in and the English columns are the optional extras. */
+    tajukBm: { lang: 'bm', names: ['tajuk', 'title', 'nama aktiviti', 'nama', 'name', 'activity'] },
+    tajukEn: { lang: 'en', names: ['tajuk', 'title', 'nama aktiviti', 'nama', 'name', 'activity'] },
+    notaBm:  { lang: 'bm', names: ['nota', 'note', 'notes', 'keterangan', 'maklumat', 'details', 'description'] },
+    notaEn:  { lang: 'en', names: ['nota', 'note', 'notes', 'keterangan', 'maklumat', 'details', 'description'] },
+    pautan:  { names: ['link', 'pautan', 'button link', 'link butang', 'pautan butang', 'butang'] }
   };
 
   var DATA = [];
@@ -1738,27 +1748,67 @@ html.js .reveal.in{opacity:1;transform:none}
     return out;
   }
 
-  function key(v){ return String(v || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+  /* Reads one heading into the two things worth knowing about it: which language it is for, and
+     what it actually says once the description is taken off.
 
-  /* A heading may carry a short description in brackets, so ETC can write
-     "Poster (Google Drive share link)" in the sheet and have the column still be found. Without
-     this the column is simply dropped while every card carries on rendering, which is the kind
-     of half failure nobody reports: the poster just never appears.
+     ETC writes headings for a person, not for a parser. "Display on site?", "Location (If not at
+     Kebun Abi)" and "Button Link (If not going to route to registration form. start with
+     "https://")" are all real headings from the live sheet. Every bracket is dropped and every
+     punctuation mark becomes a space, so those reduce to "display on site", "location" and
+     "button link", which are names a person can be expected to keep typing.
 
-     The bracket is required, so "Nota (BM)" can never be answered by "Nota (EN)", and every
-     exact name is tried before any description is considered. */
-  function colAt(head, names){
-    var i, j;
-    for (i = 0; i < names.length; i++){
-      j = head.indexOf(names[i]);
-      if (j >= 0) return j;
+     The one bracket that carries meaning rather than explanation is the (BM) or (EN) tag, so it
+     is read out before the rest is thrown away. */
+  function norm(h){
+    var s = String(h || '').toLowerCase();
+    var m = s.match(/\((bm|ms|malay|melayu|en|eng|english|inggeris)\)/);
+    var lang = m ? (/^(bm|ms|malay|melayu)$/.test(m[1]) ? 'bm' : 'en') : '';
+    var bare = s.replace(/\([^)]*\)?/g, ' ')  // every bracketed description, closed or not
+                .replace(/[^a-z0-9]+/g, ' ')    // ? : . " / and the rest become gaps
+                .replace(/\s+/g, ' ').trim();
+    /* Whether anything was taken off matters. A sheet carrying both "Link" and "Link (old)"
+       reduces to two headings reading "link", and the plain one is the one that was meant. */
+    return { text: bare, lang: lang, desc: bare !== s.replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim() };
+  }
+
+  /* Finds the column for one field, refusing any column another field has already taken.
+
+     Three passes, tightest first, so an exact name always beats a loose one no matter which
+     field asked. Without that a bare "Note" could take the column that "Note (EN)" was going to
+     match, purely because of the order the fields happen to be listed in.
+
+     A wrong match here is worse than no match, because the card still renders and simply shows
+     the wrong column, which is the kind of failure nobody reports. */
+  function colAt(head, spec, taken){
+    var names = spec.names, want = spec.lang || '';
+    function langOk(n, allowUntagged){
+      if (!want) return true;
+      if (n.lang === want) return true;
+      // an untagged heading is the Malay one, never the English one
+      return allowUntagged && !n.lang && want === 'bm';
     }
-    for (i = 0; i < names.length; i++){
-      for (j = 0; j < head.length; j++){
-        if (head[j].indexOf(names[i] + ' (') === 0) return j;
+    function scan(test, allowUntagged, plainOnly){
+      for (var i = 0; i < names.length; i++){
+        for (var j = 0; j < head.length; j++){
+          if (taken[j]) continue;
+          if (plainOnly && head[j].desc) continue;
+          if (!langOk(head[j], allowUntagged)) continue;
+          if (test(head[j].text, names[i])) return j;
+        }
       }
+      return -1;
     }
-    return -1;
+    var exact  = function(t, n){ return t === n; };
+    var starts = function(t, n){ return t.indexOf(n + ' ') === 0; };
+    var word   = function(t, n){ return (' ' + t + ' ').indexOf(' ' + n + ' ') >= 0; };
+
+    var j = scan(exact, false, true);      // exact name, right language, no description attached
+    if (j < 0) j = scan(exact, false, false);
+    if (j < 0) j = scan(exact, true, false);
+    if (j < 0) j = scan(starts, true, false);
+    if (j < 0) j = scan(word, true, false);
+    if (j >= 0) taken[j] = true;
+    return j;
   }
 
   /* Returns null when this does not look like the activities sheet at all, which is what stops a
@@ -1766,8 +1816,8 @@ html.js .reveal.in{opacity:1;transform:none}
   function toRows(text){
     var grid = parseCsv(text);
     if (!grid.length) return null;
-    var head = grid[0].map(key), at = {};
-    Object.keys(COL).forEach(function(k){ at[k] = colAt(head, COL[k]); });
+    var head = grid[0].map(norm), at = {}, taken = [];
+    Object.keys(COL).forEach(function(k){ at[k] = colAt(head, COL[k], taken); });
     if (at.tajukBm < 0 || at.papar < 0 || at.status < 0) return null;
     return grid.slice(1).map(function(cells){
       var r = {};

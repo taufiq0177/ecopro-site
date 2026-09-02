@@ -269,10 +269,20 @@ check('"Poster (Google Drive share link)" works, the heading that was silently d
     ['Ya','X','Buka','https://drive.google.com/file/d/1761AYleYlDJJx5ZrWSakpXB5w8J6FohT/view']),
     'bm','2026-09-01')).cards[0]) === DRIVE);
 
-check('a description without brackets is NOT taken for the column',
-  !figOf((await runCsv(headed(['Papar','Tajuk (BM)','Status','Poster notes'],
+/* A trailing description without brackets IS now accepted, which is a deliberate change from the
+   bracket-only rule. ETC writes headings for a person: "Display on site?" and "Location (If not
+   at Kebun Abi)" are both real. Insisting on a bracket took the whole section down on 2026-09-02.
+   The protection that actually matters is the next check: an exact heading always wins, and a
+   column can only be claimed once. */
+check('a trailing description with no brackets is accepted',
+  posterSrc((await runCsv(headed(['Papar','Tajuk (BM)','Status','Poster gambar aktiviti'],
     ['Ya','X','Buka','https://drive.google.com/file/d/1761AYleYlDJJx5ZrWSakpXB5w8J6FohT/view']),
-    'bm','2026-09-01')).cards[0]));
+    'bm','2026-09-01')).cards[0]) === DRIVE);
+
+check('but a plain heading beats a described one, so the described column is left alone',
+  posterSrc((await runCsv(headed(['Papar','Tajuk (BM)','Status','Poster notes','Poster'],
+    ['Ya','X','Buka','not a link','https://drive.google.com/file/d/1761AYleYlDJJx5ZrWSakpXB5w8J6FohT/view']),
+    'bm','2026-09-01')).cards[0]) === DRIVE);
 
 check('an exact name beats a described one when the sheet somehow has both',
   (await runCsv(headed(['Papar','Tajuk (BM)','Status','Link (old)','Link'],
@@ -351,6 +361,68 @@ check('an activity with no dates still names itself to the form',
 check('a title with an ampersand survives the prefill',
   hrefOf((await withForm([{papar:'Ya',tajukBm:'Padi & Ternak',status:'Buka'}],'bm','2026-09-01'))
     .cards[0]).includes(encodeURIComponent('Padi & Ternak')));
+
+console.log('\n15. the headings ETC renamed to on 2026-09-02, read straight off the live sheet');
+
+/* Five headings were renamed at once and the section went silent, because Papar is one of the
+   three columns the sheet is refused without. These are the exact strings, quotes and question
+   mark included, so this file fails the day the site stops accepting the sheet as it really is. */
+const LIVE_HEAD = ['Display on site?','Tajuk (BM)','Tarikh mula','Tarikh tamat','Status',
+  'Location (If not at Kebun Abi)','Nota (BM)',
+  'Button Link (If not going to route to registration form. start with "https://")',
+  'Title (EN)','Note (EN)',
+  'Poster (Google Drive share link from folder https://drive.google.com/drive/folders/1-ZIHKE2nq10RHIsp-p_lx6aHth-BN5tX?usp=drive_link)'];
+const liveRow = (over) => LIVE_HEAD.map(q).join(',') + '\r\n' +
+  ['Ya','Tajuk Melayu','2026-09-04','2026-09-06','Buka','Kampung Ewa, Langkawi','Nota Melayu','',
+   'English Title','English Note',
+   'https://drive.google.com/file/d/1761AYleYlDJJx5ZrWSakpXB5w8J6FohT/view']
+  .map((v,i) => q(over && i in over ? over[i] : v)).join(',') + '\r\n';
+
+let L = await runCsv(liveRow(), 'bm', '2026-09-01');
+check('the live sheet renders at all', L.hidden === false && L.cards.length === 1,
+  'hidden=' + L.hidden + ' cards=' + L.cards.length);
+check('"Location (If not at Kebun Abi)" reaches the card',
+  dump(L.cards[0]).some(x => x.includes('Kampung Ewa, Langkawi')), dump(L.cards[0]).join(' '));
+check('"Nota (BM)" is used in Malay, not "Note (EN)"',
+  dump(L.cards[0]).some(x => x.includes('Nota Melayu')) &&
+  !dump(L.cards[0]).some(x => x.includes('English Note')));
+check('"Tajuk (BM)" is used in Malay, not "Title (EN)"',
+  dump(L.cards[0]).some(x => x.includes('Tajuk Melayu')) &&
+  !dump(L.cards[0]).some(x => x.includes('English Title')));
+check('"Poster (Google Drive share link from folder ...)" still gives the image',
+  posterSrc(L.cards[0]) === DRIVE, String(posterSrc(L.cards[0])));
+
+L = await runCsv(liveRow(), 'en', '2026-09-01');
+check('"Title (EN)" and "Note (EN)" are used in English',
+  dump(L.cards[0]).some(x => x.includes('English Title')) &&
+  dump(L.cards[0]).some(x => x.includes('English Note')));
+
+/* Papar is required, so a rename that is not recognised hides the section rather than showing
+   rows ETC meant to hide. This proves the column is wired up, not merely found. */
+check('"Display on site?" set to Tidak really does hide the row',
+  (await runCsv(liveRow({0:'Tidak'}), 'bm', '2026-09-01')).cards.length === 0);
+check('"Display on site?" left blank still shows the row',
+  (await runCsv(liveRow({0:''}), 'bm', '2026-09-01')).cards.length === 1);
+
+check('"Button Link (...)" overrides the button when it holds a real address',
+  (await runCsv(liveRow({7:'https://instagram.com/p/abc'}), 'bm', '2026-09-01', {form:FORMURL,act:ACT}))
+    .cards[0].children.find(c=>c.tag==='a').attrs.href === 'https://instagram.com/p/abc');
+check('an empty "Button Link (...)" leaves the button on the registration form',
+  (await runCsv(liveRow(), 'bm', '2026-09-01', {form:FORMURL,act:ACT}))
+    .cards[0].children.find(c=>c.tag==='a').attrs.href.startsWith(FORMURL));
+
+/* The poster heading contains the word "link". Poster is resolved before Link and a column can
+   only be claimed once, so the two can never swap. Without that the button would point at a
+   Drive viewer page and the poster would vanish, both at once. */
+check('the word "link" inside the Poster heading does not steal the Link column',
+  (await runCsv(liveRow({7:'https://instagram.com/p/abc'}), 'bm', '2026-09-01'))
+    .cards[0].children.find(c=>c.tag==='a').attrs.href === 'https://instagram.com/p/abc' &&
+  posterSrc((await runCsv(liveRow({7:'https://instagram.com/p/abc'}), 'bm', '2026-09-01')).cards[0]) === DRIVE);
+
+/* Negative control. If this ever passes, the matcher has become loose enough to accept anything
+   and the tests above stop meaning what they say. */
+check('a sheet with no recognisable heading at all is still refused',
+  (await runCsv(headed(['Kolum A','Kolum B','Kolum C'],['1','2','3']),'bm','2026-09-01')).hidden === true);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

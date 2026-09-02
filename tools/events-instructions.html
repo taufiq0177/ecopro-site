@@ -53,14 +53,14 @@ itu akan keluar di laman web dalam masa satu hingga tiga minit. Tiada siapa perl
   <li>Isi <b>Tarikh mula</b> dalam bentuk <code>2026-09-04</code>, iaitu tahun, bulan, hari.
       Jika belum ada tarikh, biarkan kosong.</li>
   <li>Isi <b>Tarikh tamat</b> hanya jika aktiviti lebih daripada satu hari.</li>
-  <li>Isi <b>Lokasi</b> hanya jika bukan di kebun. Kosong bermakna di Kebun Abi.</li>
+  <li>Isi <b>Location</b> hanya jika bukan di kebun. Kosong bermakna di Kebun Abi.</li>
   <li>Isi <b>Nota (BM)</b>: masa, harga, berapa orang, apa yang perlu dibawa.</li>
   <li>Sudah. Tutup helaian. Tunggu satu hingga tiga minit, kemudian buka kebunabi.com.</li>
 </ol>
 
-<p><b>Ruangan lain tidak wajib.</b> <b>Papar</b> dan <b>Status</b> sudah betul jika dibiarkan
-kosong. <b>Tajuk (EN)</b> dan <b>Nota (EN)</b> untuk pelawat yang menekan butang EN di laman web.
-Jika dibiarkan kosong, laman web akan pakai ayat Bahasa Melayu anda.</p>
+<p><b>Ruangan lain tidak wajib.</b> <b>Display on site?</b> dan <b>Status</b> sudah betul jika
+dibiarkan kosong. <b>Title (EN)</b> dan <b>Note (EN)</b> untuk pelawat yang menekan butang EN di
+laman web. Jika dibiarkan kosong, laman web akan pakai ayat Bahasa Melayu anda.</p>
 
 <h2><span class="num">2.</span> Nak tangguh, penuh, atau batal</h2>
 <p>Tukar ruangan <b>Status</b> sahaja. Jangan padam baris itu.</p>
@@ -77,7 +77,7 @@ Aktiviti yang ditangguh atau dibatalkan akan kekal di laman web sehingga anda bu
 walaupun tarikh asal sudah lepas.</p>
 
 <h2><span class="num">3.</span> Nak buang dari laman web</h2>
-<p>Tukar ruangan <b>Papar</b> kepada <code>Tidak</code>. Baris itu terus hilang dari laman web
+<p>Tukar ruangan <b>Display on site?</b> kepada <code>Tidak</code>. Baris itu terus hilang dari laman web
 tetapi kekal di helaian, jadi anda boleh guna semula tahun depan dengan menukar balik kepada
 <code>Ya</code>.</p>
 <div class="note ok">
@@ -113,8 +113,8 @@ Poster melintang pun boleh, cuma akan ada ruang kosong di atas dan di bawah.</p>
 akan sampai ke laman web langsung. Ruangan <b>Poster</b> mesti mengandungi link, bukan gambar.</p>
 
 <p><b>Beza antara Poster dan Link.</b> <b>Poster</b> ialah gambar yang keluar di kad.
-<b>Link</b> pula ialah tempat butang kad itu pergi apabila ditekan, contohnya siaran Instagram
-anda. Jika <b>Link</b> dibiarkan kosong, butang <b>Tempah</b> akan membuka borang pendaftaran
+<b>Button Link</b> pula ialah tempat butang kad itu pergi apabila ditekan, contohnya siaran
+Instagram anda. Jika <b>Button Link</b> dibiarkan kosong, butang <b>Tempah</b> akan membuka borang pendaftaran
 dengan nama aktiviti sudah tertulis, dan itulah yang sepatutnya berlaku. Jadi biarkan ruangan ini
 kosong melainkan anda betul betul mahu butang itu pergi ke tempat lain. Kedua duanya boleh diisi
 serentak.</p>
@@ -150,9 +150,17 @@ bagi setiap aktiviti. Jangan taip apa apa di dalam tab Ringkasan itu.</p>
 
 <h2><span class="num">6.</span> Perkara yang jangan diubah</h2>
 <ol>
-  <li><b>Jangan ubah baris pertama.</b> Perkataan seperti <code>Tajuk (BM)</code> dan
-      <code>Status</code> di baris paling atas adalah nama ruangan. Jika ditukar atau dipadam,
-      bahagian Yang akan datang akan hilang terus dari laman web.</li>
+  <li><b>Baris pertama boleh ditukar nama, tetapi berhati hati.</b> Perkataan di baris paling
+      atas adalah nama ruangan. Laman web mengenali nama dalam dua bahasa, jadi
+      <code>Papar</code> dan <code>Display on site?</code> kedua duanya diterima, begitu juga
+      <code>Lokasi</code> dan <code>Location</code>. Yang penting ialah <b>perkataan pertama</b>
+      kekal. <code>Poster gambar</code> masih dikenali, tetapi <code>Gambar poster</code>
+      mungkin tidak.</li>
+  <li><b>Jangan padam nama ruangan.</b> Jika ruangan Tajuk, Status atau Display on site? hilang
+      atau ditukar kepada nama yang tidak dikenali, seluruh bahagian Yang akan datang akan hilang
+      dari laman web. Ia hilang sepenuhnya, bukan separuh, supaya anda nampak ada yang tidak
+      kena. <b>Selepas menukar nama mana mana ruangan, buka kebunabi.com dan pastikan aktiviti
+      anda masih ada.</b> Jika hilang, beritahu Taufiq.</li>
   <li><b>Jangan padam helaian ini</b> dan jangan tukar nama tab <code>Aktiviti</code> di bawah.</li>
   <li><b>Jangan buka tab baru dalam fail yang sama</b> untuk simpan maklumat lain.</li>
 </ol>
@@ -169,7 +177,7 @@ bagi setiap aktiviti. Jangan taip apa apa di dalam tab Ringkasan itu.</p>
   <li><b>Beri masa dahulu.</b> Tunggu tiga minit dan muat semula halaman. Google ambil sedikit
       masa untuk menerbitkan perubahan anda. Jangan taip semula, memang begitu keadaannya.</li>
   <li>Pastikan <b>Tajuk (BM)</b> tidak kosong. Baris tanpa tajuk memang tidak akan keluar.</li>
-  <li>Pastikan <b>Papar</b> bukan <code>Tidak</code>.</li>
+  <li>Pastikan <b>Display on site?</b> bukan <code>Tidak</code>.</li>
   <li>Pastikan tarikh ditulis <code>2026-09-04</code>, bukan <code>4 Sept</code>.</li>
   <li>Jika baris pertama tersilap diubah, tekan <b>Ctrl+Z</b> atau Undo untuk kembalikan.</li>
   <li><b>Poster tidak keluar?</b> Pastikan fail itu berada di dalam folder poster, bukan di

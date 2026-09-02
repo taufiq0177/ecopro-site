@@ -333,30 +333,60 @@ go in that file, and the Malay instruction sheet says so in as many words.
 One row is one activity. The renderer looks columns up **by heading, not by position**, so ETC can
 reorder or add a column without taking the section down.
 
-| Field | Required | Notes |
-|---|---|---|
-| `Papar` | no | Blank or `Ya` shows the row. Only `Tidak` hides it, without deleting it |
-| `Tajuk (BM)` | yes | Row is skipped if blank |
-| `Tarikh mula` | no | `YYYY-MM-DD` or `DD/MM/YYYY`. Blank means date to be announced |
-| `Tarikh tamat` | no | Blank means a single day |
-| `Status` | no | Blank means `Buka`. Read loosely, see below |
-| `Lokasi` | no | Blank means the farm, which the rest of the page already establishes |
-| `Nota (BM)` | no | Times, capacity and the reason for a postponement all live here |
-| `Link` | no | Where the card's button goes. Must start with `https://`. Anything else, including blank, falls back to WhatsApp |
-| `Tajuk (EN)`, `Nota (EN)` | no | Fall back to the Malay values |
-| `Poster` | no | A link to an image, never an image. See below |
+Required means the section is refused outright without it, not that the cell must be filled.
 
-A heading may carry a short description in brackets, and two of them do in the live sheet:
-`Link (ke mana butang kad pergi)` and `Poster (Google Drive share link)`. The renderer matches on
-the part before the bracket, so ETC can label their own columns without touching the site. The
-bracket is required for the loose match, so `Nota (EN)` can never be accepted as `Nota (BM)`, and
-an exact heading always beats a described one.
+| Field | Heading in the live sheet | Required | Notes |
+|---|---|---|---|
+| show | `Display on site?` | **yes** | Blank or `Ya` shows the row. Only `Tidak` hides it, without deleting it |
+| title BM | `Tajuk (BM)` | **yes** | Row is skipped if the cell is blank |
+| start | `Tarikh mula` | no | `YYYY-MM-DD` or `DD/MM/YYYY`. Blank means date to be announced |
+| end | `Tarikh tamat` | no | Blank means a single day |
+| status | `Status` | **yes** | Blank cell means `Buka`. Read loosely, see below |
+| place | `Location (If not at Kebun Abi)` | no | Blank means the farm, which the rest of the page already establishes |
+| note BM | `Nota (BM)` | no | Times, capacity and the reason for a postponement all live here |
+| button | `Button Link (If not going to route to registration form...)` | no | Where the card's button goes. Must start with `https://`. Anything else, blank included, falls through to the form or to WhatsApp |
+| title EN, note EN | `Title (EN)`, `Note (EN)` | no | Fall back to the Malay values |
+| poster | `Poster (Google Drive share link from folder ...)` | no | A link to an image, never an image. See below |
 
-`Link` was called `Pautan` until 2026-09-02. Both names are still accepted, which is what let the
-sheet be renamed without waiting for a new upload. **This is the failure mode to watch on this
-sheet.** Headings were matched exactly until 2026-09-02, so when `Poster` was renamed to
-`Poster (Google Drive share link)` the column was silently dropped: every card carried on
-rendering and no poster ever appeared. Nothing errored and nothing looked broken.
+### Headings are ETC's to change, and they do change
+
+The sheet belongs to ETC and they rename its headings to whatever reads clearly to them. Every
+name in the table above is the **second** name that column has had. `Papar` became
+`Display on site?`, `Lokasi` became `Location (If not at Kebun Abi)`, `Pautan` became `Link` and
+then `Button Link (...)`, and `Tajuk (EN)` and `Nota (EN)` became `Title (EN)` and `Note (EN)`.
+
+`COL` in `index.html` therefore lists accepted names in **both languages**, and `norm()` strips
+every bracketed description and every punctuation mark before matching, so `Display on site?`
+reduces to `display on site` and `Location (If not at Kebun Abi)` to `location`.
+
+Four rules keep that looseness from doing harm:
+
+1. **Fields are claimed in the order `COL` lists them, and a column can only be claimed once.**
+   `poster` is resolved before `pautan` on purpose: the live Poster heading contains the word
+   "link", and without the ordering the two would swap, killing the poster and pointing the
+   button at a Drive viewer page in one go.
+2. **Exact beats loose, globally.** All fields try an exact match before any field tries a
+   prefix or word match, so a bare `Note` can never take the column `Note (EN)` was going to get.
+3. **A plain heading beats a described one.** A sheet holding both `Link` and `Link (old)`
+   reduces to two headings reading `link`; the one with nothing stripped off is the one meant.
+4. **`(BM)` and `(EN)` are read as language tags, not descriptions.** An untagged heading counts
+   as the Malay one, never the English one, so `Nota (EN)` can never answer for `Nota (BM)`.
+
+**Two failures have already come from this, both silent, both worth remembering.**
+
+On 2026-09-02 the exact-match version dropped `Poster` when it was renamed to
+`Poster (Google Drive share link)`. Every card carried on rendering and no poster ever appeared.
+Nothing errored and nothing looked broken.
+
+Later the same day ETC renamed five headings at once, `Papar` to `Display on site?` among them.
+Papar is one of the three required columns, so `toRows()` returned `null` and **the entire
+activities section left the live site**, menu item included. That failure is loud by design, and
+it is the right way round: a hidden section is visible to anyone looking, whereas a row ETC meant
+to hide going public is not.
+
+Run `node tools/check-sheet-headings.js` to see which heading currently answers for each field on
+the live sheet. It exits 1 and says so plainly when a required column is not recognised, and takes
+a local CSV path to dry-run a heading row before it goes into the sheet.
 
 ### Rules the renderer applies
 
@@ -481,10 +511,11 @@ extending `apply()`.
 `node tools/acts-test.js` extracts the real script out of `index.html`, stubs the sheet at the
 fetch boundary and asserts against a stubbed DOM with a faked clock. It tests the shipping code,
 not a copy, so it covers the CSV reader, the heading check, the expiry rule and the language swap.
-95 assertions, including a Google sign-in page arriving instead of data, a 404, a dead network,
+108 assertions, including a Google sign-in page arriving instead of data, a 404, a dead network,
 reordered columns, a note containing a comma, a quote and a line break, a `javascript:` link, each
 of the three Drive link shapes, a poster that fails to load, and a sheet with no `Poster` column
-at all.
+at all. Section 15 carries the live heading row verbatim, quotes and question mark included, so
+this file fails the day the site stops accepting the sheet as ETC actually writes it.
 Re-run it after any change to the renderer.
 
 ### Two things that will bite
