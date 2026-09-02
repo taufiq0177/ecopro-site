@@ -64,7 +64,7 @@ var HEADINGS = [
 /* Column widths in pixels, in the same order as HEADINGS. The two note columns
    are wide because that is where the real writing goes, and the two described
    headings are wide enough to read their own description. */
-var WIDTHS = [70, 220, 110, 110, 110, 180, 420, 260, 220, 420, 320];
+var WIDTHS = [70, 220, 110, 110, 110, 180, 420, 265, 220, 420, 415];
 
 var PILIHAN_PAPAR  = ['Ya', 'Tidak'];
 var PILIHAN_STATUS = ['Buka', 'Ditangguh', 'Penuh', 'Batal'];

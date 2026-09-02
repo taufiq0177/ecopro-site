@@ -409,6 +409,42 @@ than `DriveApp` on purpose: `DriveApp.createFolder` demands the full
 an account holding client work, while the advanced service honours `drive.file` and can only see
 what it created itself.
 
+### Where the Book button goes
+
+Decided by `ctaUrl()`, in this order.
+
+1. A `Link` typed into the sheet always wins. That is the manual override, and it is how one
+   activity can point at an Instagram post or a form of its own with no code change.
+2. An activity whose status is open goes to the **registration form**, with the activity name and
+   its dates prefilled into the form's `Aktiviti` question.
+3. Anything else goes to WhatsApp with the activity named in the message. A postponed or full
+   activity means the visitor is asking a question, not registering, and handing them a
+   registration form would be the wrong answer.
+
+Two constants near the top of the activities script control this:
+
+```js
+var FORM     = '';   // the form's published URL
+var FORM_ACT = '';   // the entry id of its Aktiviti question
+```
+
+**Both blank means the Book button falls back to WhatsApp**, which is exactly what it did before
+the form existed. That is deliberate: the routing could ship before the form did.
+
+The prefill is the entire point. A bare form link produces registrations that do not say which
+event they belong to, and with several activities running at once nobody can tell them apart
+afterwards. The dates travel with the name, so two runs of the same event are also told apart.
+
+`tools/create-activity-form.gs` builds the form. **It must be run while logged in as
+`ecopronetwork@gmail.com`**, because the form lands in the Drive of whoever runs it and
+registrations carry members of the public's names and phone numbers. Those belong in ETC's
+account, not in a personal one.
+
+The form writes into **its own separate spreadsheet**, created by the same script. This is not a
+detail. The activities sheet has a tab published to the public web, and one wrong click on
+"publish entire document" in a file that also held registrations would expose every registrant.
+The two never share a file.
+
 ### The language hook
 
 `apply()` caches its node list at load, so it cannot see cards rendered afterwards. `apply()` now
