@@ -556,6 +556,53 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;justify-content:space-
 .act .btn{margin-top:auto;align-self:flex-start}
 .act-batal h3,.act-batal .act-note{color:var(--husk-dim)}
 
+/* ---------- news (posts are built by the script at the end of the page) ----------
+   One post is a photo block and a text block side by side, alternating sides down the page so
+   a run of posts reads like a printed news page rather than a stack of identical cards. */
+.news{border-top:1px solid rgba(228,226,211,.1)}
+.posts{display:grid;gap:clamp(2.5rem,6vw,4.5rem);margin-top:2.2rem}
+.post{display:grid;gap:1.5rem;align-items:start}
+.post + .post{padding-top:clamp(2.5rem,6vw,4.5rem);border-top:1px solid rgba(228,226,211,.14)}
+@media(min-width:860px){
+  .post.has-media{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(2rem,4vw,3.5rem)}
+  .post.has-media:nth-child(even) .post-media{order:2}
+  /* a long post scrolls past its photos, so the photos stay in view beside it */
+  .post.has-media .post-media{position:sticky;top:calc(var(--topbar-h,64px) + 1.5rem)}
+}
+.post-media{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+.post-media button{
+  position:relative;display:block;padding:0;border:0;margin:0;cursor:zoom-in;
+  background:rgba(228,226,211,.06);overflow:hidden;border-radius:3px;
+}
+.post-media img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 32%;
+                transition:opacity .25s ease}
+.post-media .lead{grid-column:1 / -1;aspect-ratio:4/3}
+.post-media .thumb{aspect-ratio:1/1}
+.post-media .more{
+  position:absolute;inset:0;display:grid;place-items:center;
+  background:rgba(30,32,26,.62);color:var(--husk);
+  font-family:var(--mono);font-size:.9rem;letter-spacing:.08em;
+}
+@media(hover:hover) and (pointer:fine){ .post-media button:hover img{opacity:.84} }
+@media(prefers-reduced-motion:reduce){ .post-media img{transition:none} }
+.post-date{margin:0 0 .8rem;font-family:var(--mono);font-size:.7rem;letter-spacing:.16em;
+           text-transform:uppercase;color:var(--leaf-lift)}
+.post h3{margin:0 0 1rem;font-size:clamp(1.5rem,2.6vw,2rem);line-height:1.1;max-width:24ch}
+/* white-space keeps the paragraph breaks exactly as ETC typed them in the sheet */
+.post-text{margin:0;font-size:1rem;line-height:1.62;color:#D3D1C2;white-space:pre-line;max-width:62ch;
+           overflow-wrap:anywhere}
+.post-text.clamped{max-height:15.5em;overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,#000 62%,transparent);
+          mask-image:linear-gradient(180deg,#000 62%,transparent)}
+.post-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.4rem}
+.post-toggle{background:none;border:0;padding:.65rem 0;cursor:pointer;color:var(--leaf-lift);
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.11em;text-transform:uppercase;
+  text-decoration:underline;text-underline-offset:4px;min-height:44px}
+.post-actions .btn{padding:.75rem 1.2rem}
+.news-more{margin-top:clamp(2rem,5vw,3rem);cursor:pointer}
+.news-more[hidden]{display:none}
+#lb.lb-single .lb-prev,#lb.lb-single .lb-next{display:none}
+
 /* ---------- starter kit (affiliate product: Kebun Rahsia) ---------- */
 .skit{background:var(--charcoal-2)}
 .skit .intro{max-width:58ch;color:var(--husk-dim);margin:0}
@@ -612,6 +659,7 @@ html.js .reveal.in{opacity:1;transform:none}
         <li><a href="#tentang" data-en="About">Tentang</a></li>
         <li><a href="#kursus" data-en="Courses">Kursus</a></li>
         <li hidden><a href="#aktiviti" data-en="Upcoming">Aktiviti</a></li>
+        <li hidden><a href="#berita" data-en="News">Berita</a></li>
         <li><a href="#starter-kit" data-en="BSF kit">Kit BSF</a></li>
         <li><a href="#galeri" data-en="Gallery">Galeri</a></li>
         <li><a href="#kunjungan" data-en="Visit">Kunjungan</a></li>
@@ -881,6 +929,20 @@ html.js .reveal.in{opacity:1;transform:none}
     <p class="eyebrow" data-en="Activities">Aktiviti</p>
     <h2 data-en="Coming up.">Yang akan datang.</h2>
     <div class="acts"></div>
+  </div>
+</section>
+
+<!-- News. Built by the script near the end of the page from the "Berita" tab of the same Google
+     Sheet the activities come from, so ETC post their own news without anyone touching this
+     file. Hidden in the markup and revealed only once a post has rendered, so an empty or
+     unreachable sheet leaves the page exactly as it was. Placed straight after the activities
+     because the two read as one thought: what is coming up, and what just happened. -->
+<section class="news" id="berita" hidden>
+  <div class="wrap reveal">
+    <p class="eyebrow" data-en="News">Berita</p>
+    <h2 data-en="Latest from Kebun Abi.">Terkini dari Kebun Abi.</h2>
+    <div class="posts"></div>
+    <button class="btn btn-ghost news-more" type="button" hidden></button>
   </div>
 </section>
 
@@ -1571,42 +1633,61 @@ html.js .reveal.in{opacity:1;transform:none}
 })();
 
 /* Lightbox. Deliberately a separate function: the block above returns early on
-   browsers with no IntersectionObserver, and the gallery should still expand there. */
+   browsers with no IntersectionObserver, and the gallery should still expand there.
+
+   It is handed a list of photos rather than reading the gallery itself, so the news posts
+   further down open the same viewer with their own photos. window.etcLightbox(list, n, from)
+   takes [{src, alt, cap}], the index to start at, and the element to hand focus back to. */
 (function(){
   var lb = document.getElementById('lb');
   if (!lb || typeof lb.showModal !== 'function') return;  // old browser keeps the plain links
 
-  var links = Array.prototype.slice.call(document.querySelectorAll('.gal .gz'));
-  if (!links.length) return;
-
   var img = lb.querySelector('.lb-img');
   var cap = lb.querySelector('.lb-cap');
-  var at  = 0;
+  var items = [], at = 0, back = null;
 
   function show(n){
-    at = (n + links.length) % links.length;          // wraps at both ends
-    var a  = links[at];
-    var fc = a.parentNode.querySelector('figcaption');
-    img.src = a.getAttribute('href');
-    img.alt = a.querySelector('img').getAttribute('alt');
-    cap.textContent = fc ? fc.textContent : '';
+    if (!items.length) return;
+    at = (n + items.length) % items.length;          // wraps at both ends
+    var it = items[at];
+    img.src = it.src;
+    img.alt = it.alt || '';
+    cap.textContent = it.cap || '';
   }
 
+  function open(list, n, from){
+    items = list || [];
+    if (!items.length) return;
+    back = from || null;
+    lb.classList.toggle('lb-single', items.length < 2);
+    show(n || 0);
+    lb.showModal();
+    document.documentElement.style.overflow = 'hidden';
+  }
+  window.etcLightbox = open;
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('.gal .gz'));
+  // read at click time, so the caption is in whichever language is showing
+  function galleryItems(){
+    return links.map(function(a){
+      var fc = a.parentNode.querySelector('figcaption');
+      return { src: a.getAttribute('href'), alt: a.querySelector('img').getAttribute('alt'),
+               cap: fc ? fc.textContent : '' };
+    });
+  }
   links.forEach(function(a, n){
     a.addEventListener('click', function(e){
       // leave modified clicks alone so "open in new tab" still works
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       e.preventDefault();
-      show(n);
-      lb.showModal();
-      document.documentElement.style.overflow = 'hidden';
+      open(galleryItems(), n, a);
     });
   });
 
   lb.addEventListener('close', function(){
     document.documentElement.style.overflow = '';
     img.removeAttribute('src');        // do not keep a full size image in memory
-    if (links[at]) links[at].focus();  // hand focus back to the tile it came from
+    if (back && document.contains(back)) back.focus();  // hand focus back to what opened it
   });
 
   lb.querySelector('.lb-close').addEventListener('click', function(){ lb.close(); });
@@ -2040,6 +2121,314 @@ html.js .reveal.in{opacity:1;transform:none}
       render(lang);
     })
     .catch(function(){ /* leave the section hidden, exactly as the page looked before it existed */ });
+})();
+</script>
+<script>
+/* News. Rendered from the "Berita" tab of the same Google Sheet as the activities.
+
+   The tab is published to the web as CSV on its own and fetched at runtime, so ETC add, edit and
+   hide posts themselves. Only a row with "Display on site?" ticked shows: a half-written post
+   stays off the site until somebody ticks it on purpose.
+
+   The CSV reader and the heading matcher are copied from the activities script above rather
+   than shared with it, so a change to one section cannot take the other one down with it. The
+   reasons behind them (headings renamed by ETC, commas and line breaks inside a cell) are
+   written up there.
+
+   Every field is written with textContent, never innerHTML. Every failure path leaves the
+   section hidden, which is how the page looked before news existed. */
+(function(){
+  var sec = document.getElementById('berita');
+  if (!sec) return;
+  var list = sec.querySelector('.posts');
+  var wrap = sec.querySelector('.wrap');
+  var moreBtn = sec.querySelector('.news-more');
+
+  var SHEET = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRkh6IHcZEuGuw43RQJPR9gKH_wzZ94KyitPf0vNCWeU7_bGccbKoubw7JEHe1pkO60zJqosvX4Vlt1/pub?gid=1078219639&single=true&output=csv';
+
+  /* ORDER MATTERS, as in the activities matcher: "Photos" is claimed before "Facebook link"
+     because a photo heading that mentions "links" would otherwise answer to "link". */
+  var COL = {
+    papar:   { names: ['display on site', 'display', 'papar', 'paparkan', 'show on site', 'show', 'publish', 'terbit', 'siar'] },
+    tarikh:  { names: ['date', 'tarikh', 'tarikh berita', 'news date'] },
+    gambar:  { names: ['photos', 'photo', 'gambar', 'foto', 'images', 'image', 'pictures', 'picture'] },
+    tajukBm: { lang: 'bm', names: ['title', 'tajuk', 'headline'] },
+    tajukEn: { lang: 'en', names: ['title', 'tajuk', 'headline'] },
+    teksBm:  { lang: 'bm', names: ['text', 'teks', 'story', 'cerita', 'berita', 'nota', 'note', 'keterangan', 'description', 'caption'] },
+    teksEn:  { lang: 'en', names: ['text', 'teks', 'story', 'cerita', 'berita', 'nota', 'note', 'keterangan', 'description', 'caption'] },
+    pautan:  { names: ['facebook link', 'facebook', 'fb', 'link', 'pautan', 'post link'] }
+  };
+  var MONTHS = {
+    bm: ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'],
+    en: ['January','February','March','April','May','June','July','August','September','October','November','December']
+  };
+  var SHOW = 4;          // posts shown before the "older news" button
+  var MAX  = 24;         // hard cap, so a sheet left to grow for years stays a light page
+
+  function parseCsv(text){
+    var out = [], row = [], field = '', quoted = false, i = 0;
+    text = String(text).replace(/^﻿/, '');
+    while (i < text.length){
+      var c = text.charAt(i);
+      if (quoted){
+        if (c === '"'){
+          if (text.charAt(i + 1) === '"'){ field += '"'; i += 2; continue; }
+          quoted = false; i++; continue;
+        }
+        field += c; i++; continue;
+      }
+      if (c === '"'){ quoted = true; i++; continue; }
+      if (c === ','){ row.push(field); field = ''; i++; continue; }
+      if (c === '\r'){ i++; continue; }
+      if (c === '\n'){ row.push(field); out.push(row); row = []; field = ''; i++; continue; }
+      field += c; i++;
+    }
+    if (field !== '' || row.length){ row.push(field); out.push(row); }
+    return out;
+  }
+
+  function norm(h){
+    var s = String(h || '').toLowerCase();
+    var m = s.match(/\((bm|ms|malay|melayu|en|eng|english|inggeris)\)/);
+    var lang = m ? (/^(bm|ms|malay|melayu)$/.test(m[1]) ? 'bm' : 'en') : '';
+    var bare = s.replace(/\([^)]*\)?/g, ' ').replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return { text: bare, lang: lang, desc: bare !== s.replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim() };
+  }
+
+  function colAt(head, spec, taken){
+    var names = spec.names, want = spec.lang || '';
+    function langOk(n, allowUntagged){
+      if (!want) return true;
+      if (n.lang === want) return true;
+      return allowUntagged && !n.lang && want === 'bm';
+    }
+    function scan(test, allowUntagged, plainOnly){
+      for (var i = 0; i < names.length; i++){
+        for (var j = 0; j < head.length; j++){
+          if (taken[j]) continue;
+          if (plainOnly && head[j].desc) continue;
+          if (!langOk(head[j], allowUntagged)) continue;
+          if (test(head[j].text, names[i])) return j;
+        }
+      }
+      return -1;
+    }
+    var exact  = function(t, n){ return t === n; };
+    var starts = function(t, n){ return t.indexOf(n + ' ') === 0; };
+    var word   = function(t, n){ return (' ' + t + ' ').indexOf(' ' + n + ' ') >= 0; };
+    var j = scan(exact, false, true);
+    if (j < 0) j = scan(exact, false, false);
+    if (j < 0) j = scan(exact, true, false);
+    if (j < 0) j = scan(starts, true, false);
+    if (j < 0) j = scan(word, true, false);
+    if (j >= 0) taken[j] = true;
+    return j;
+  }
+
+  /* Null when this is not the news tab at all, for example a Google sign-in page served because
+     the tab was unpublished. Display and some text column are the minimum. */
+  function toRows(text){
+    var grid = parseCsv(text);
+    if (!grid.length) return null;
+    var head = grid[0].map(norm), at = {}, taken = [];
+    Object.keys(COL).forEach(function(k){ at[k] = colAt(head, COL[k], taken); });
+    if (at.papar < 0 || (at.teksBm < 0 && at.tajukBm < 0)) return null;
+    return grid.slice(1).map(function(cells){
+      var r = {};
+      Object.keys(COL).forEach(function(k){
+        r[k] = at[k] >= 0 && at[k] < cells.length ? String(cells[at[k]] || '').trim() : '';
+      });
+      return r;
+    });
+  }
+
+  /* A ticked checkbox exports as TRUE. Typed answers are accepted too, in both languages. */
+  function ticked(v){ return /^(true|ya|yes|y|1|x|✓|✔|☑)$/i.test(String(v || '').trim()); }
+
+  /* The sheet exports a date the way it is displayed, and ETC may also just type one. */
+  function parseDate(v){
+    var s = String(v || '').trim(), m;
+    if (!s) return null;
+    if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return new Date(+m[1], +m[2] - 1, +m[3]);
+    if ((m = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/))) return new Date(+m[3], +m[2] - 1, +m[1]);
+    if ((m = s.match(/^(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]+)\s+(\d{4})$/i))){
+      var w = m[2].toLowerCase().slice(0, 3), k;
+      var short = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+      var shortBm = ['jan','feb','mac','apr','mei','jun','jul','ogo','sep','okt','nov','dis'];
+      k = short.indexOf(w); if (k < 0) k = shortBm.indexOf(w);
+      if (k >= 0) return new Date(+m[3], k, +m[1]);
+    }
+    return null;
+  }
+  function fmt(d, lang){ var M = MONTHS[lang] || MONTHS.bm; return d.getDate() + ' ' + M[d.getMonth()] + ' ' + d.getFullYear(); }
+
+  function pick(a, b){ return String(a || '').trim() || String(b || '').trim(); }
+
+  /* Google Drive hands out a link to a viewer page, not to an image. Turn it into the address
+     that serves the picture itself, at the size asked for. Any other https image link passes
+     through untouched. Only https, which is what refuses javascript: and data:. */
+  function photoUrl(v, w){
+    var s = String(v || '').trim();
+    if (!/^https:\/\//i.test(s)) return '';
+    if (/^https:\/\/(drive|docs)\.google\.com\//i.test(s)){
+      var m = s.match(/\/file\/d\/([-\w]{16,})/) || s.match(/[?&]id=([-\w]{16,})/) || s.match(/\/d\/([-\w]{16,})/);
+      if (!m) return '';
+      return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w' + w;
+    }
+    return s;
+  }
+  /* One cell, many photos: one link per line is what ETC are told, but a space or a comma
+     between links works just the same. */
+  function photos(cell){
+    return String(cell || '').split(/[\s,]+/).filter(function(x){ return photoUrl(x, 600); });
+  }
+
+  function posts(rows){
+    return rows.filter(function(r){
+      if (!ticked(r.papar)) return false;
+      return !!(pick(r.teksBm, r.teksEn) || pick(r.tajukBm, r.tajukEn));
+    }).map(function(r, i){ r._d = parseDate(r.tarikh); r._i = i; return r; })
+      .sort(function(x, y){
+        if (x._d && y._d && y._d - x._d) return y._d - x._d;   // newest first
+        if (x._d && !y._d) return -1;
+        if (y._d && !x._d) return 1;
+        return x._i - y._i;                                    // otherwise keep sheet order
+      }).slice(0, MAX);
+  }
+
+  var DATA = [], lang = 'bm', expanded = false;
+  try { if (localStorage.getItem('etc-lang') === 'en') lang = 'en'; } catch (e) {}
+
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function post(r){
+    var en = (lang === 'en');
+    var title = pick(en ? r.tajukEn : r.tajukBm, en ? r.tajukBm : r.tajukEn);
+    var text  = pick(en ? r.teksEn  : r.teksBm,  en ? r.teksBm  : r.teksEn);
+    var when  = r._d ? fmt(r._d, lang) : '';
+    var heading = title || when;
+    var art = el('article', 'post');
+
+    var links = photos(r.gambar);
+    if (links.length){
+      art.classList.add('has-media');
+      var media = el('div', 'post-media');
+      var label = heading || (en ? 'News' : 'Berita');
+      var items = links.map(function(l, n){
+        return { src: photoUrl(l, 1600),
+                 alt: (en ? 'Photo ' : 'Gambar ') + (n + 1) + (en ? ' of ' : ' daripada ') + links.length + ': ' + label,
+                 cap: label };
+      });
+      links.slice(0, 5).forEach(function(l, n){
+        var b = el('button', n === 0 ? 'lead' : 'thumb');
+        b.type = 'button';
+        var img = document.createElement('img');
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.alt = items[n].alt;
+        /* A photo that fails (deleted, folder not public, a link with a character missing) takes
+           its tile away rather than leaving a broken image on a client site. */
+        img.addEventListener('error', function(){
+          if (b.parentNode) b.parentNode.removeChild(b);
+          if (!media.querySelector('button')){ if (media.parentNode) media.parentNode.removeChild(media); art.classList.remove('has-media'); }
+        });
+        img.src = photoUrl(l, n === 0 ? 1200 : 500);
+        b.appendChild(img);
+        if (n === 4 && links.length > 5) b.appendChild(el('span', 'more', '+' + (links.length - 5)));
+        b.setAttribute('aria-label', items[n].alt);
+        b.addEventListener('click', function(){
+          if (window.etcLightbox) window.etcLightbox(items, n, b);
+          else window.open(items[n].src, '_blank', 'noopener');
+        });
+        media.appendChild(b);
+      });
+      art.appendChild(media);
+    }
+
+    var body = el('div', 'post-body');
+    // the date line is left off when the title already says it, as in "Junior Paddy Rangers, 7 November 2026"
+    if (title && when && title.indexOf(when) < 0) body.appendChild(el('p', 'post-date', when));
+    if (heading) body.appendChild(el('h3', null, heading));
+    if (text){
+      var p = el('p', 'post-text', text);
+      body.appendChild(p);
+    }
+    var actions = el('div', 'post-actions');
+    var link = String(r.pautan || '').trim();
+    if (/^https:\/\//i.test(link)){
+      var a = el('a', 'btn btn-ghost', /facebook\.com|fb\.watch|fb\.me/i.test(link)
+        ? (en ? 'View on Facebook' : 'Lihat di Facebook')
+        : (en ? 'Read the full post' : 'Baca hantaran penuh'));
+      a.href = link; a.target = '_blank'; a.rel = 'noopener';
+      actions.appendChild(a);
+    }
+    body.appendChild(actions);
+    art.appendChild(body);
+    return { art: art, text: p || null, actions: actions };
+  }
+
+  /* A long post is cut to about ten lines with a "read in full" button, but only when it really
+     is longer than that, which can only be measured once it is on the page. */
+  function clamp(built){
+    var p = built.text;
+    if (!p) return;
+    p.classList.add('clamped');
+    if (p.scrollHeight <= p.clientHeight + 4){ p.classList.remove('clamped'); return; }
+    var en = (lang === 'en');
+    var t = el('button', 'post-toggle', en ? 'Read in full' : 'Baca penuh');
+    t.type = 'button';
+    t.setAttribute('aria-expanded', 'false');
+    t.addEventListener('click', function(){
+      var open = p.classList.toggle('clamped') === false;
+      t.setAttribute('aria-expanded', String(open));
+      t.textContent = open ? (en ? 'Show less' : 'Tutup') : (en ? 'Read in full' : 'Baca penuh');
+    });
+    built.actions.insertBefore(t, built.actions.firstChild);
+  }
+
+  var navLink = document.querySelector('.mainnav a[href="#berita"]');
+  var navItem = navLink && navLink.parentNode;
+  function showLink(on){ if (navItem) navItem.hidden = !on; }
+
+  function render(){
+    var data = posts(DATA);
+    list.textContent = '';
+    if (!data.length){ sec.hidden = true; showLink(false); return; }
+    sec.hidden = false;
+    showLink(true);
+    var shown = expanded ? data : data.slice(0, SHOW);
+    var built = shown.map(function(r){ var b = post(r); list.appendChild(b.art); return b; });
+    built.forEach(clamp);
+    if (moreBtn){
+      var rest = data.length - shown.length;
+      moreBtn.hidden = rest <= 0;
+      moreBtn.textContent = (lang === 'en' ? 'Older news (' : 'Berita lama (') + rest + ')';
+    }
+    if (wrap) wrap.classList.add('in');
+  }
+
+  if (moreBtn) moreBtn.addEventListener('click', function(){ expanded = true; render(); });
+  document.addEventListener('etc:lang', function(e){ lang = e.detail; render(); });
+
+  var stop = null;
+  try { stop = new AbortController(); setTimeout(function(){ stop.abort(); }, 6000); } catch (e) {}
+  // minute bucket: see the activities script for why a plain fetch serves a stale copy
+  var bust = SHEET + '&t=' + Math.floor(Date.now() / 60000);
+
+  fetch(bust, stop ? { signal: stop.signal } : undefined)
+    .then(function(res){ return res.ok ? res.text() : Promise.reject(res.status); })
+    .then(function(text){
+      var parsed = toRows(text);
+      if (!parsed) return;
+      DATA = parsed;
+      render();
+    })
+    .catch(function(){ /* leave the section hidden */ });
 })();
 </script>
 <script>
