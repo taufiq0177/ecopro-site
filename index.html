@@ -72,6 +72,7 @@ a{color:inherit}
 .wrap{max-width:var(--maxw);margin:0 auto;padding-inline:var(--gut)}
 
 .eyebrow{
+  display:flex;align-items:center;gap:.75rem;
   font-family:var(--mono);
   font-size:.7rem;
   letter-spacing:.18em;
@@ -79,6 +80,7 @@ a{color:inherit}
   color:var(--leaf-lift);
   margin:0 0 1.1rem;
 }
+.eyebrow::before{content:"";flex:none;width:1.75rem;height:1px;background:currentColor;opacity:.75}
 h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.02;margin:0;letter-spacing:-.01em}
 h2{font-size:clamp(2.1rem,5.2vw,3.4rem);margin-bottom:1.4rem}
 h3{font-size:1.42rem;letter-spacing:0}
@@ -118,6 +120,10 @@ html:not(.js) .langtoggle{display:none}
   margin-inline:calc(var(--gut) * -1);padding:0 var(--gut);
 }
 .mainnav ul::-webkit-scrollbar{display:none}
+@media(max-width:999px){
+  .mainnav ul{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 3rem),transparent);
+                      mask-image:linear-gradient(90deg,#000 calc(100% - 3rem),transparent)}
+}
 .mainnav li[hidden]{display:none}
 .mainnav a{
   display:flex;align-items:center;min-height:44px;   /* thumb sized, this is the touch row */
@@ -161,20 +167,25 @@ main section[id],#top{scroll-margin-top:calc(var(--topbar-h) + 1rem)}
 .btn{
   display:inline-block;text-decoration:none;font-family:var(--mono);
   font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;
-  padding:.9rem 1.5rem;border:1px solid var(--leaf);transition:background .18s,color .18s,border-color .18s;
+  padding:.9rem 1.5rem;border:1px solid var(--leaf);transition:background .18s,color .18s,border-color .18s,transform .12s ease-out;
 }
+.btn:active{transform:scale(.97)}
 .btn-solid{background:var(--leaf);color:var(--ink);font-weight:500}
 .btn-solid:hover{background:var(--leaf-lift);border-color:var(--leaf-lift)}
 .btn-ghost{color:var(--husk);background:rgba(30,32,26,.45)}
 .btn-ghost:hover{background:rgba(142,168,34,.28)}
 
+/* Proof numbers. The number sits on top of its label (order:-1) without touching the markup,
+   because the language toggle swaps each span's innerHTML and the <b> travels with it. */
 .facts{
-  display:flex;flex-wrap:wrap;gap:.55rem 2.4rem;
-  margin-top:clamp(2.5rem,8vh,5rem);padding-top:1.4rem;
+  display:flex;flex-wrap:wrap;gap:1.4rem clamp(2rem,5vw,4rem);
+  margin:clamp(2.5rem,8vh,5rem) 0 0;padding-top:1.6rem;
   border-top:1px solid rgba(228,226,211,.22);
-  font-family:var(--mono);font-size:.76rem;letter-spacing:.04em;color:var(--husk-dim);
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.05em;line-height:1.5;color:var(--husk-dim);
 }
-.facts b{color:var(--leaf-lift);font-weight:500}
+.facts span{display:flex;flex-direction:column;gap:.45rem;max-width:24ch}
+.facts b{order:-1;font-family:var(--display);font-size:clamp(2.1rem,3.6vw,2.8rem);line-height:1;
+         font-weight:600;letter-spacing:0;color:var(--leaf-lift)}
 
 /* ---------- generic sections ---------- */
 section{padding-block:clamp(3.5rem,9vh,6.5rem)}
@@ -199,6 +210,7 @@ figcaption{font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;color:va
 .manual .eyebrow{color:var(--clay)}
 .manual h2{color:var(--paper-ink)}
 .manual .head{text-align:center}
+.manual .head .eyebrow{justify-content:center}
 .manual .head h2{margin-inline:auto;max-width:16ch}
 .manual .intro{max-width:52ch;margin:0 auto}
 
@@ -385,6 +397,8 @@ html.js .cycle.drawn .chev{transition:opacity .5s ease 1.5s;opacity:.75}
   text-transform:uppercase;background:var(--clay);color:#fff;padding:.16rem .48rem;margin-left:.45rem;
   vertical-align:middle;white-space:nowrap;
 }
+.cta-wa{border:1px solid var(--leaf);background:rgba(142,168,34,.08);padding:clamp(1.3rem,3vw,1.9rem);margin-bottom:1.5rem}
+.cta-wa h3{font-size:clamp(1.35rem,2.2vw,1.65rem);line-height:1.15;margin:0 0 1.1rem;max-width:22ch}
 .social{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.8rem}
 .social a{
   font-family:var(--mono);font-size:.74rem;letter-spacing:.08em;text-decoration:none;
@@ -516,24 +530,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;justify-content:space-
   #lb .lb-next{right:.35rem}
   #lb .lb-img{max-height:68vh}
 }
-/* ---------- summit announcement (highlight) ----------
-   Sits directly under the hero as the first thing below the fold. Framed in leaf
-   on the plain ink ground so it reads as news, not another ordinary section. */
-#sidang{padding-block:clamp(2.2rem,6vh,3.8rem)}
-.sidang-card{position:relative;border:1px solid var(--leaf);background:rgba(142,168,34,.07);
-             padding:clamp(1.6rem,4vw,2.6rem)}
-.sidang-tag{display:inline-block;margin:0 0 1.1rem;font-family:var(--mono);font-size:.64rem;
-            letter-spacing:.16em;text-transform:uppercase;background:var(--leaf);color:var(--ink);
-            font-weight:500;padding:.34rem .7rem}
-.sidang-card h2{max-width:24ch;margin-bottom:1.3rem}
-.sidang-body{display:grid;gap:clamp(1.6rem,4vw,2.6rem);grid-template-columns:1fr}
-@media(min-width:820px){.sidang-body{grid-template-columns:1.15fr .85fr;align-items:start}}
-.sidang-main p{margin:0 0 1.1rem;max-width:54ch}
-.sidang-main .eyebrow{margin-top:1.7rem}
-.sidang-main .chips{margin:0 0 1.6rem}
-/* darker fill seats the spec panel against the leaf tint, like .epbox does */
-.sidang-body .spec{background:rgba(20,22,16,.26)}
-
 /* ---------- activities (cards are built by the script at the end of the page) ---------- */
 .acts{display:flex;flex-wrap:wrap;gap:1.5rem;margin-top:2.2rem}
 .act{--act-pad:clamp(1.3rem,3vw,1.9rem);
@@ -560,6 +556,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;justify-content:space-
    One post is a photo block and a text block side by side, alternating sides down the page so
    a run of posts reads like a printed news page rather than a stack of identical cards. */
 .news{border-top:1px solid rgba(228,226,211,.1)}
+.news-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem 2rem}
+.news-head h2{margin-bottom:0}
+.news-follow{font-family:var(--mono);font-size:.72rem;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--leaf-lift);text-decoration:none;border-bottom:1px solid rgba(180,206,58,.5);
+  padding-block:.6rem .25rem;white-space:nowrap}
+.news-follow::after{content:" \2192"}
+@media(hover:hover){.news-follow:hover{border-bottom-color:var(--leaf-lift)}}
 .posts{display:grid;gap:clamp(2.5rem,6vw,4.5rem);margin-top:2.2rem}
 .post{display:grid;gap:1.5rem;align-items:start}
 .post + .post{padding-top:clamp(2.5rem,6vw,4.5rem);border-top:1px solid rgba(228,226,211,.14)}
@@ -572,7 +575,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;justify-content:space-
 .post-media{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
 .post-media button{
   position:relative;display:block;padding:0;border:0;margin:0;cursor:zoom-in;
-  background:rgba(228,226,211,.06);overflow:hidden;border-radius:3px;
+  background:rgba(228,226,211,.06);overflow:hidden;
 }
 .post-media img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 32%;
                 transition:opacity .25s ease}
@@ -656,10 +659,10 @@ html.js .reveal.in{opacity:1;transform:none}
     <nav class="mainnav" aria-labelledby="navlabel">
       <span id="navlabel" class="sr" data-en="Page sections">Bahagian laman</span>
       <ul>
+        <li hidden><a href="#berita" data-en="News">Berita</a></li>
         <li><a href="#tentang" data-en="About">Tentang</a></li>
         <li><a href="#kursus" data-en="Courses">Kursus</a></li>
         <li hidden><a href="#aktiviti" data-en="Upcoming">Aktiviti</a></li>
-        <li hidden><a href="#berita" data-en="News">Berita</a></li>
         <li><a href="#starter-kit" data-en="BSF kit">Kit BSF</a></li>
         <li><a href="#galeri" data-en="Gallery">Galeri</a></li>
         <li><a href="#kunjungan" data-en="Visit">Kunjungan</a></li>
@@ -693,44 +696,17 @@ html.js .reveal.in{opacity:1;transform:none}
   </div>
 </section>
 
-<section id="sidang">
+<section class="news" id="berita" hidden>
   <div class="wrap reveal">
-    <div class="sidang-card">
-      <p class="sidang-tag" data-en="Upcoming event">Acara akan datang</p>
-      <h2 data-en="Our founder is speaking at the Nature-Based Solutions Asia Summit 2026.">Pengasas kami berucap di Nature-Based Solutions Asia Summit 2026.</h2>
-
-      <div class="sidang-body">
-        <div class="sidang-main">
-          <p data-en="Our founder, Dr. Mahamad Hakimi bin Ibrahim, who served 34 years as a lecturer in Environmental Technology at Universiti Sains Malaysia, will speak in one of the summit sessions.">Pengasas kami, Dr. Mahamad Hakimi bin Ibrahim, yang pernah berkhidmat selama 34 tahun sebagai pensyarah Teknologi Persekitaran di Universiti Sains Malaysia, akan berucap dalam salah satu sesi persidangan ini.</p>
-          <p data-en="It is the first Asian summit on nature-based solutions, bringing scientists and practitioners from many fields together to shape future solutions for a more regenerative Asia.">Ini persidangan Asia pertama mengenai solusi berasaskan alam, mempertemukan saintis dan pengamal dari pelbagai bidang untuk membincangkan penyelesaian masa depan bagi Asia yang lebih regeneratif.</p>
-
-          <p class="eyebrow" data-en="His topics at the summit">Antara topik beliau di persidangan</p>
-          <div class="chips">
-            <span data-en="Compost">Kompos</span>
-            <span data-en="Sustainable Waste Management">Pengurusan Sisa Lestari</span>
-            <span data-en="System of Rice Intensification">Padi Lestari SRI</span>
-          </div>
-
-          <div class="actions">
-            <a class="btn btn-solid" href="https://www.nbs-asia-summit.com/" target="_blank" rel="noopener" data-en="Register for the summit">Daftar untuk persidangan</a>
-            <a class="btn btn-ghost" href="https://www.nbs-asia-summit.com/nbs2026experts" target="_blank" rel="noopener" data-en="See the speaker line-up">Lihat senarai penceramah</a>
-          </div>
-        </div>
-
-        <div class="spec">
-          <dl>
-            <dt data-en="Summit">Persidangan</dt>
-            <dd>Nature-Based Solutions Asia Summit 2026</dd>
-            <dt data-en="Dates">Tarikh</dt>
-            <dd>1-30 September 2026</dd>
-            <dt data-en="Access">Akses</dt>
-            <dd data-en="Virtual access">Akses maya</dd>
-            <dt data-en="Speaker">Penceramah</dt>
-            <dd>Dr. Mahamad Hakimi bin Ibrahim</dd>
-          </dl>
-        </div>
+    <div class="news-head">
+      <div>
+        <p class="eyebrow" data-en="News">Berita</p>
+        <h2 data-en="Latest from Kebun Abi.">Terkini dari Kebun Abi.</h2>
       </div>
+      <a class="news-follow" href="https://www.facebook.com/ecoprotrainingcentre/" target="_blank" rel="noopener" data-en="More on our Facebook">Lagi di Facebook kami</a>
     </div>
+    <div class="posts"></div>
+    <button class="btn btn-ghost news-more" type="button" hidden></button>
   </div>
 </section>
 
@@ -937,15 +913,6 @@ html.js .reveal.in{opacity:1;transform:none}
      file. Hidden in the markup and revealed only once a post has rendered, so an empty or
      unreachable sheet leaves the page exactly as it was. Placed straight after the activities
      because the two read as one thought: what is coming up, and what just happened. -->
-<section class="news" id="berita" hidden>
-  <div class="wrap reveal">
-    <p class="eyebrow" data-en="News">Berita</p>
-    <h2 data-en="Latest from Kebun Abi.">Terkini dari Kebun Abi.</h2>
-    <div class="posts"></div>
-    <button class="btn btn-ghost news-more" type="button" hidden></button>
-  </div>
-</section>
-
 <!-- BSFL Starter Kit. An affiliate product run by Kebun Rahsia, a fellow BSF grower
      ETC recommends, placed right after the BSF course while it is fresh in mind.
      ETC does not make, ship or take payment for this kit: the order button opens
@@ -1488,6 +1455,10 @@ html.js .reveal.in{opacity:1;transform:none}
       </dl>
 
       <div>
+        <div class="cta-wa">
+          <h3 data-en="Questions about a course or a visit?">Ada soalan tentang kursus atau lawatan?</h3>
+          <a class="btn btn-solid" href="https://wa.me/60124455915" target="_blank" rel="noopener" data-en="WhatsApp us">WhatsApp kami</a>
+        </div>
         <div class="spec">
           <dl>
             <dt data-en="Follow the farm">Ikuti kebun</dt>
@@ -2333,7 +2304,14 @@ html.js .reveal.in{opacity:1;transform:none}
         img.alt = items[n].alt;
         /* A photo that fails (deleted, folder not public, a link with a character missing) takes
            its tile away rather than leaving a broken image on a client site. */
+        /* Drive now and then refuses one request and serves the same file a moment later, so
+           one failure gets one retry before the tile goes. */
         img.addEventListener('error', function(){
+          if (!img.dataset.retried){
+            img.dataset.retried = '1';
+            setTimeout(function(){ img.src = photoUrl(l, n === 0 ? 1200 : 500) + '&r=1'; }, 900);
+            return;
+          }
           if (b.parentNode) b.parentNode.removeChild(b);
           if (!media.querySelector('button')){ if (media.parentNode) media.parentNode.removeChild(media); art.classList.remove('has-media'); }
         });
