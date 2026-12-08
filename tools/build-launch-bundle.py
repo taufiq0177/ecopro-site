@@ -127,8 +127,13 @@ def main():
     # The activities section is the only part of the page fed from outside the repo.
     # If this URL is ever dropped or duplicated by an edit, the section silently stops
     # working and the page looks fine, so the build refuses instead.
-    if out.count("output=csv") != 1:
-        fail("the published activities sheet URL is missing or duplicated")
+    # Two sections read the sheet now, each from its own tab: activities (gid 443134133) and
+    # news (gid 1078219639). Each tab URL must appear exactly once.
+    if out.count("output=csv") != 2:
+        fail("expected exactly two published sheet URLs (activities and news)")
+    for gid, what in [("443134133", "activities"), ("1078219639", "news")]:
+        if out.count("pub?gid=%s&single=true&output=csv" % gid) != 1:
+            fail("the published %s sheet URL is missing or duplicated" % what)
     if "/spreadsheets/d/e/2PACX-" not in out:
         fail("the activities sheet URL is not a published-to-web link")
 
